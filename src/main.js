@@ -4,7 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { brand, nav, menu, waLink, bookLink } from './content.js';
-import { esc, tbc, icon, reducedQuery, clamp, magnetic, idle } from './ui.js';
+import { esc, icon, reducedQuery, clamp, magnetic, idle } from './ui.js';
 import { runLoader } from './loader.js';
 import { renderHero } from './hero.js';
 import { mountNode } from './cursor.js';
@@ -16,21 +16,23 @@ import { renderProcess, renderAbout, renderContact } from './late.js';
 gsap.registerPlugin(ScrollTrigger);
 
 const $ = (s, el = document) => el.querySelector(s);
-const status = (text = 'Online, replies within') =>
-  `<span class="status"><span class="status__dot" aria-hidden="true"></span><span class="label">${esc(text)}</span> ${tbc(brand.replyTime)}</span>`;
 
 function renderHeader() {
+  // No logo for now (owner, 2026-11-29): the name is the wordmark and the way back to the top.
   $('[data-hdr]').innerHTML = `
-    <a class="hdr__brand" href="#main" aria-label="${esc(brand.fullName)}, back to top" data-node="Top">${icon.mark}</a>
-    <div class="hdr__id">
-      <span class="hdr__name">${esc(brand.fullName)}</span>
-      ${status()}
-    </div>
-    <ul class="hdr__links" role="list">
-      ${nav.map((l) => `<li><a href="${l.href}">${esc(l.label)}</a></li>`).join('')}
-    </ul>
-    <a class="btn btn--primary hdr__cta" href="${waLink()}" target="_blank" rel="noopener" data-node="Chat">${icon.whatsapp}<span>${esc(brand.ctaLabel)}</span></a>
-    <button class="hdr__menu" type="button" aria-controls="menu" aria-expanded="false" aria-label="Open menu"><i></i><i></i><i></i></button>`;
+    <div class="hdr__pill">
+      <a class="hdr__id" href="#main" aria-label="${esc(brand.fullName)}, back to top" data-node="Top">
+        <span class="status__dot" aria-hidden="true"></span>
+        <span class="hdr__name">${esc(brand.fullName)}</span>
+      </a>
+      <ul class="hdr__links" role="list">
+        ${nav.map((l) => `<li><a href="${l.href}">${esc(l.label)}</a></li>`).join('')}
+      </ul>
+      <div class="hdr__end">
+        <a class="btn btn--primary hdr__cta" href="${waLink()}" target="_blank" rel="noopener" data-node="Chat">${icon.whatsapp}<span>${esc(brand.ctaLabel)}</span></a>
+        <button class="hdr__menu" type="button" aria-controls="menu" aria-expanded="false" aria-label="Open menu"><i></i><i></i></button>
+      </div>
+    </div>`;
   $('#menu').innerHTML = `
     <p class="label">Menu</p>
     <ul role="list">${menu.map((l) => `<li><a href="${l.href}">${esc(l.label)}</a></li>`).join('')}</ul>
@@ -89,6 +91,30 @@ function themeEngine() {
   const hdr = $('[data-hdr]');
   const setOpacity = gsap.quickSetter(nightfall, 'opacity');
   let runs = [];
+
+  // Hide on the way down, back on the way up (owner asked for a header that does not stay stuck).
+  // It is always shown near the top, while the menu is open, and while focus is inside it.
+  // Only a class flips here; the slide itself is a CSS transform.
+  const links = [...hdr.querySelectorAll('.hdr__links a')];
+  const targets = links.map((a) => document.querySelector(a.getAttribute('href')));
+  let lastY = scrollY, travel = 0, active = null;
+  const headroom = (y) => {
+    const dy = y - lastY;
+    lastY = y;
+    if (dy && Math.sign(dy) !== Math.sign(travel)) travel = 0;
+    travel += dy;
+    const pinned = y < innerHeight * 0.5 || document.documentElement.classList.contains('menu-open') || hdr.contains(document.activeElement);
+    if (pinned || travel < -12) hdr.classList.remove('is-hidden');
+    else if (travel > 28) hdr.classList.add('is-hidden');
+    let cur = null;
+    targets.forEach((t, i) => { if (t && y + innerHeight * 0.4 >= t.offsetTop) cur = links[i]; });
+    if (cur !== active) {
+      active?.removeAttribute('aria-current');
+      cur?.setAttribute('aria-current', 'true');
+      active = cur;
+    }
+  };
+  hdr.addEventListener('focusin', () => hdr.classList.remove('is-hidden'));
   const measure = () => {
     runs = [];
     let cur = null;
@@ -114,6 +140,7 @@ function themeEngine() {
     if (hdr.dataset.theme !== theme) hdr.dataset.theme = theme;
     hdr.classList.toggle('is-solid', y > 40 && under !== secs[0]);
     document.documentElement.dataset.theme = theme;
+    headroom(y);
   };
   ScrollTrigger.addEventListener('refresh', () => { measure(); update(); });
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: update });

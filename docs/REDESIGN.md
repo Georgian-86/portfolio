@@ -30,7 +30,7 @@ Any agent or session working on this repo starts here. This file holds the curre
 5. **Mobile is a first-class target:**
    - no horizontal scroll from 320 to 1920;
    - tap targets ≥44 px;
-   - the header and WhatsApp bar are pinned on mobile and content clears them;
+   - the WhatsApp bar is pinned on mobile and content clears it; the header is a floating pill that hides on scroll down and returns on scroll up (owner, 2026-11-29: "not stuck"), and has no logo for now;
    - the 9:16 film sets are used on phones.
 6. **Motion:**
    - Every scroll animation is ScrollTrigger scrub (0.6–1) driven by Lenis, animating only transform and opacity, with ease `cubic-bezier(0.16,1,0.3,1)`.

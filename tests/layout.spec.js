@@ -121,3 +121,16 @@ test('bar does not sit above the open menu', async ({ page }) => {
   const top = await page.evaluate(() => document.elementFromPoint(195, 844 - 30).closest('#menu, form.bar')?.id || 'bar');
   expect(top).toBe('menu');
 });
+
+test('header steps aside on scroll down and returns on scroll up', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const hdr = page.locator('header.hdr');
+  await expect(hdr).not.toHaveClass(/is-hidden/);
+  await page.evaluate(() => scrollTo(0, document.querySelector('#work').offsetTop));
+  await expect(hdr).toHaveClass(/is-hidden/);
+  await page.evaluate(() => scrollBy(0, -120));
+  await expect(hdr).not.toHaveClass(/is-hidden/);
+  await expect(hdr.locator('.hdr__menu')).toBeVisible();
+});
