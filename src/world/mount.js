@@ -19,7 +19,7 @@ const CAM = {
   laptop:  { cx: 16, cy: 34, cz: -28, tx: 0,  ty: 6,    tz: -80 },
   screen:  { cx: 4,  cy: 33, cz: -33, tx: 0,  ty: 10,   tz: -88.5 },
 };
-const START = { ...CAM.dusk, untangle: 1, headSwap: 1, dusk: 1, screen: 0, chat: 0, dawn: 0, sheets: 0, lid: 0, dash: 0 };
+const START = { ...CAM.dusk, axis: 1, untangle: 1, headSwap: 1, dusk: 1, screen: 0, chat: 0, dawn: 0, sheets: 0, lid: 0, dash: 0 };
 // Reduced motion: two stills, one per section.
 const STILL = {
   night: { ...START, ...CAM.closeup, screen: 1, chat: 4.3 },
@@ -36,7 +36,9 @@ export function mountWorld(night, morning, { convo, before }) {
   let desk = null, loading = null, replay = -1, visible = false, still = null;
 
   const framing = () => {
-    S.shift = narrow.matches ? 0 : 0.2;  // subject right of centre, copy on the left
+    // Off-axis: the subject sits right of centre at night (copy on the left) and swings to the left
+    // at dawn (copy on the right); `axis` carries the swing, from 1 to -1 across the dawn transition.
+    S.shift = narrow.matches ? 0 : 0.2;
     S.lift = narrow.matches ? 0.16 : 0;  // phones: subject below the top copy band
   };
   framing();
@@ -45,7 +47,8 @@ export function mountWorld(night, morning, { convo, before }) {
   const draw = () => {
     if (!desk) return;
     Object.assign(view, still || S);
-    view.shift = S.shift; view.lift = S.lift;
+    const axis = still ? (still === STILL.night ? 1 : -1) : S.axis;
+    view.shift = S.shift * axis; view.lift = S.lift;
     if (replay >= 0 && !still) view.chat = replay;
     desk.render(view, 1 / 60);
   };
@@ -87,6 +90,7 @@ export function mountWorld(night, morning, { convo, before }) {
       // Dawn: daylight returns as section 04 arrives.
       .to(S, { dusk: 0, dawn: 1, screen: 0, duration: 1.6, ease: 'none' }, 5.6)
       .to(S, { ...CAM.dawn, duration: 2 }, 5.6)
+      .to(S, { axis: -1, duration: 2.2, ease: 'power2.inOut' }, 5.5)
       // Morning (section 04): the sheets tidy away, the laptop opens, the dashboard fills in.
       .to(S, { sheets: 1, duration: 1.8 }, 7.4)
       .to(S, { ...CAM.laptop, duration: 1.6 }, 7.6)

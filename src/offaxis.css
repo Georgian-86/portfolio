@@ -1,0 +1,122 @@
+/* ── Off-axis (preview, 2026-11-29) ─────────────────────────────────────────
+   The page no longer repeats "copy left, picture right". Every section hangs its copy from a
+   different line of the grid and a different height, so the eye travels:
+     02 services   figure left; heading top-right, the active group bottom-right
+     03 WhatsApp   phone right; copy anchored low on the left
+     04 automations the camera swings the laptop to the left at dawn; copy top-right, and the Wire
+                   runs the full width along the bottom as the page's baseline
+     06 process    four steps descend as a staircase
+     07 about      heading pushed in from the left; bio hangs further right; the readout drops below
+     08 contact    the headline sets flush right, the reply hangs from the left
+   One bold move (the camera's swing across the axis in 03 → 04); the rest stays quiet.
+   Everything here is layout; motion stays transform/opacity. */
+
+/* Column lines used below (desktop): 12 columns inside the gutters. */
+:root { --col: calc((100vw - 2 * var(--gutter)) / 12); }
+
+/* ── 02 Services ─────────────────────────────────────────── */
+@media (min-width: 768px) {
+  .services__copy {
+    left: auto; right: 0; width: auto;
+    padding-left: calc(var(--gutter) + var(--col) * 7);
+    padding-right: var(--gutter);
+  }
+  .services__head .h2 { max-width: 12ch; }
+  .svc { justify-items: start; }
+}
+@media (max-width: 767px) {
+  /* Phones: heading set flush right over the figure, the group stays left: a diagonal. */
+  .services__head { justify-items: end; text-align: right; }
+  .services__index { justify-content: flex-end; }
+}
+
+/* ── 03 WhatsApp: copy low on the left, narrow ───────────── */
+@media (min-width: 768px) and (min-aspect-ratio: 1/1) {
+  .scene--night .scene__copy {
+    width: min(42vw, 680px);
+    justify-content: flex-end;
+    padding-bottom: var(--s-6);
+  }
+  .scene--night .scene__copy .h2 { font-size: clamp(44px, 4.8vw, 92px); }
+  .scene--night .scene__wash {
+    width: 46%;
+    background: linear-gradient(90deg, rgba(var(--wash), 0.94) 0%, rgba(var(--wash), 0.82) 50%, rgba(var(--wash), 0) 100%);
+  }
+}
+
+/* ── 04 Automations: copy top-right, the Wire across the bottom ── */
+@media (min-width: 768px) and (min-aspect-ratio: 1/1) {
+  .scene--sheet .scene__copy {
+    left: var(--gutter); right: var(--gutter); width: auto;
+    display: grid; justify-content: stretch;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto auto 1fr auto;
+    align-content: stretch; row-gap: var(--s-3);
+    padding-top: calc(var(--hdr-h) + var(--s-5)); padding-bottom: var(--s-5);
+  }
+  .scene--sheet .scene__copy > :not(.scene__slot) { grid-column: 8 / -1; }
+  .scene--sheet .scene__copy .h2 { font-size: clamp(40px, 4.2vw, 80px); }
+  .scene--sheet .scene__slot { grid-column: 1 / -1; grid-row: 4; }
+  .scene--sheet .flow { max-width: none; gap: var(--s-4); }
+  .scene--sheet .flow__wire { left: 14px; right: 14px; }
+  .scene--sheet .flow__step:last-child { justify-items: end; text-align: right; }
+  .scene--sheet .flow__text { max-width: 24ch; }
+  .scene--sheet .scene__wash {
+    left: 0; right: 0; width: auto;
+    background:
+      linear-gradient(270deg, rgba(var(--wash), 0.96) 0%, rgba(var(--wash), 0.9) 38%, rgba(var(--wash), 0) 60%),
+      linear-gradient(0deg, rgba(var(--wash), 0.96) 0%, rgba(var(--wash), 0.86) 20%, rgba(var(--wash), 0) 38%);
+  }
+}
+
+/* Phones: 03 hangs its lead from an indent; 04 sets its heading flush right. */
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  .scene--night .scene__copy .lead { padding-left: 16%; }
+  .scene--sheet .scene__copy .h2 { text-align: right; }
+  .scene--sheet .scene__copy .lead { padding-right: 16%; }
+}
+
+/* ── 06 Process: a staircase ─────────────────────────────── */
+@media (min-width: 768px) {
+  .process .sec-head { margin-left: calc(var(--col) * 6); }
+  .process .steps { padding-bottom: calc(3 * var(--s-6)); }
+  .step { --i: 0; transform: translateY(calc(var(--i) * var(--s-6))); }
+  .step:nth-of-type(2) { --i: 1; }
+  .step:nth-of-type(3) { --i: 2; }
+  .step:nth-of-type(4) { --i: 3; }
+  /* The Wire steps down with them: a riser from the line to each node. */
+  .step:not(:first-of-type)::before {
+    content: ''; position: absolute; left: 7px; width: 1.5px;
+    bottom: calc(100% - 7px); height: calc(var(--i) * var(--s-6));
+    background: var(--line);
+  }
+  .step.is-on:not(:first-of-type)::before { background: var(--ink); }
+}
+@media (max-width: 767px) {
+  .process .sec-head { padding-left: 18%; }
+  .step { margin-left: var(--m, 0px); }
+  .step:nth-of-type(2) { --m: 18px; }
+  .step:nth-of-type(3) { --m: 36px; }
+  .step:nth-of-type(4) { --m: 54px; }
+  .step .step__node { left: calc(-1 * var(--s-5) - var(--m, 0px)); }
+}
+
+/* ── 07 About: offset heading, bio further right, readout lower left ── */
+@media (min-width: 900px) {
+  .about__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-4); row-gap: 0; }
+  .about__text { grid-column: 3 / -1; grid-template-columns: repeat(10, minmax(0, 1fr)); column-gap: var(--s-4); }
+  .about__text > * { grid-column: 1 / -1; }
+  .about__text .h2 { font-size: clamp(64px, 8.4vw, 168px); line-height: 0.9; letter-spacing: -0.05em; }
+  .about__text .lead { grid-column: 5 / -1; max-width: 34ch; }
+  .about__links { grid-column: 5 / -1; }
+  .readout { grid-column: 1 / 6; margin-top: calc(-1 * var(--s-6)); }
+}
+@media (max-width: 899px) {
+  .about__text .lead, .about__links { margin-left: 14%; }
+}
+
+/* ── 08 Contact: headline flush right, the reply hangs left ── */
+.contact__big { text-align: right; }
+@media (min-width: 768px) {
+  .contact__row { justify-content: flex-start; align-items: start; column-gap: var(--s-6); }
+}

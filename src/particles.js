@@ -179,7 +179,7 @@ export function createField(canvas, { count, THREE = null, reduced = false }) {
         scale = Math.min((((band.bottom - band.top) / h) * vh * 0.86) / 1.8, (vw * 0.84) / 2.4);
         cy = (0.5 - (band.top + band.bottom) / 2 / h) * vh;
       }
-      layout = { cx: wide ? vw * 0.2 : 0, cy, scale, w: vw, h: vh, px: w, py: h };
+      layout = { cx: wide ? -vw * 0.19 : 0, cy, scale, w: vw, h: vh, px: w, py: h };
       group.position.set(layout.cx, layout.cy, 0);
       group.scale.setScalar(scale);
     };
@@ -200,7 +200,7 @@ export function createField(canvas, { count, THREE = null, reduced = false }) {
       let unit = wide ? Math.min((h * 0.62) / 1.8, (w * 0.4) / 2.4) : Math.min((h * 0.34) / 1.8, (w * 0.78) / 2.4);
       let cy = h / 2;
       if (!wide && band) { unit = Math.min(((band.bottom - band.top) * 0.86) / 1.8, (w * 0.84) / 2.4); cy = (band.top + band.bottom) / 2; }
-      layout = { cx: wide ? w * 0.7 : w / 2, cy, scale: unit, px: w, py: h, flat: true };
+      layout = { cx: wide ? w * 0.31 : w / 2, cy, scale: unit, px: w, py: h, flat: true };
     };
     draw = () => {
       const { cx, cy, scale, px, py } = layout;
