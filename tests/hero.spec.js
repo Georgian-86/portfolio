@@ -183,6 +183,24 @@ for (const vp of VPS) {
   });
 }
 
+test('hero lines share one type size, and every line lifts its words away when its segment ends', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await gotoReady(page);
+  const sizes = await page.locator(`${HERO} .hero__line`).evaluateAll((els) => els.map((e) => getComputedStyle(e).fontSize));
+  expect(new Set(sizes).size, sizes.join()).toBe(1);
+  const wordsOn = (n) => page.locator(`${HERO} .hero__line:nth-child(${n}) .hero__word`).evaluateAll((els) => els.map((e) => Number(getComputedStyle(e).opacity)));
+  await toPin(page, 0.47);
+  expect(Math.min(...await wordsOn(2))).toBeGreaterThan(0.9);
+  // Line 1 has left by line 2's segment, word by word.
+  expect(Math.max(...await wordsOn(1))).toBeLessThan(0.1);
+  // The highlighter sits under "untangle" mid-segment.
+  const mark = await page.locator(`${HERO} .hero__mark`).evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).a);
+  expect(mark).toBeGreaterThan(0.9);
+  await toPin(page, 0.9);
+  expect(Math.max(...await wordsOn(2))).toBeLessThan(0.1);
+  expect(Math.min(...await wordsOn(3))).toBeGreaterThan(0.9);
+});
+
 test('hero copy: the v3 headline, no clutter props, no Untangled counter', async ({ page }) => {
   await gotoReady(page);
   await expect(page.locator('h1')).toContainText('Every business runs on a little chaos.');

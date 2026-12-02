@@ -303,14 +303,19 @@ html.has-node input { cursor: text; }
 }
 .hero__copy {
   position: absolute; left: var(--gutter); top: 0; bottom: 0; z-index: 1;
-  width: min(56vw, 980px);
+  width: min(60vw, 1080px);
   display: flex; flex-direction: column; justify-content: center; gap: var(--s-5);
   padding-top: var(--hdr-h);
 }
 .hero__kicker { display: flex; align-items: center; gap: var(--s-2); }
+/* Which of the three lines is on: three short bars that fill with the pin (decorative). */
+.hero__steps { display: inline-flex; gap: 6px; margin-left: var(--s-3); }
+.hero__steps i { width: 22px; height: 2px; border-radius: 2px; background: rgba(20, 23, 28, 0.16); overflow: hidden; }
+.hero__steps b { display: block; height: 100%; background: var(--ink); transform-origin: 0 50%; }
+/* One size for all three lines (DESIGN.md h1 42–128), so the story reads as one voice. */
 .hero__h1 {
   display: grid;
-  font-size: clamp(44px, 5.6vw, 112px); font-weight: 600; line-height: 0.98; letter-spacing: -0.04em;
+  font-size: clamp(44px, 6vw, 124px); font-weight: 600; line-height: 0.96; letter-spacing: -0.045em;
 }
 .hero__line { grid-area: 1 / 1; align-self: start; text-wrap: balance; }
 .hero__word { will-change: transform; }
@@ -324,7 +329,6 @@ html.has-node input { cursor: text; }
   position: absolute; left: -0.08em; right: -0.08em; bottom: 0.06em; height: 0.42em; z-index: -1;
   background: var(--note); border-radius: 3px; transform-origin: 0 50%; transform: scaleX(0);
 }
-.hero__line:nth-child(3) { font-size: 0.62em; line-height: 1.08; letter-spacing: -0.03em; }
 .hero__line:nth-child(3) .hero__sep { color: var(--signal-ink); }
 .hero__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
 .hero__status { flex-basis: 100%; color: var(--ink-2); }
@@ -350,11 +354,11 @@ html.has-node input { cursor: text; }
     padding-top: 0; justify-content: flex-end; gap: var(--s-4);
   }
   .hero__line { align-self: end; }
-  .hero__h1 { font-size: clamp(38px, 10.4vw, 64px); }
+  .hero__h1 { font-size: clamp(34px, 9.6vw, 60px); }
   .hero__ctas .btn { flex: 1 1 0; padding: 0 var(--s-3); }
   .hero__status { display: none; }
   .hero__cue { display: none; }
-  .hero }
+}
 
 /* ── Section scaffolding ──────────────────────────────────── */
 .sec-head { display: grid; gap: var(--s-4); }
@@ -647,8 +651,9 @@ html.has-node input { cursor: text; }
   .hero { height: auto; }
   .hero__stage { position: relative; top: 0; height: auto; min-height: 100svh; }
   .hero__focus { display: none; }
-  .hero__h1 { display: flex; flex-direction: column; gap: var(--s-3); font-size: clamp(34px, 4vw, 64px); }
+  .hero__h1 { display: flex; flex-direction: column; gap: var(--s-3); font-size: clamp(34px, 4.4vw, 72px); }
   .hero__mark { transform: none; }
+  .hero__steps { display: none; }
   .hero__cue { display: none; }
   .services { height: auto; }
   .services__stage { position: relative; height: auto; min-height: 100svh; }
@@ -697,9 +702,10 @@ html.has-node input { cursor: text; }
 @media ((max-width: 767px) or (max-aspect-ratio: 1/1)) and (prefers-reduced-motion: no-preference) {
   .hero__copy { display: grid; align-content: end; }
   .hero__h1, .hero__ctas { grid-area: 1 / 1; }
-  /* Tall enough for line 3 (two short lines) above the two stacked CTAs, so they never overlap. */
-  .hero__h1 { min-height: 204px; align-content: stretch; }
-  .hero__line:nth-child(3) { align-self: start; }
+  /* Line 3 is now full size and wraps to 3–4 rows, so it sits on top of the two stacked CTAs
+     (2 × 52px + 16px gap) with one spacing step between, however many rows it takes. */
+  .hero__h1 { align-content: stretch; }
+  .hero__line:nth-child(3) { align-self: end; margin-bottom: calc(2 * 52px + var(--s-3) + var(--s-4)); }
   .hero__ctas { align-self: end; z-index: 1; }
   .hero__ctas .btn { flex: 1 1 100%; min-height: 50px; }
 }
