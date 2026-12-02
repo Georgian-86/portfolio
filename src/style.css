@@ -276,12 +276,6 @@ html.has-node input { cursor: text; }
   object-fit: var(--film-fit); object-position: calc(var(--film-x) * 100%) calc(var(--film-y) * 100%);
 }
 .film.is-ready .film__poster { visibility: hidden; }
-.film__label {
-  position: absolute; left: var(--gutter); bottom: calc(var(--film-inset-b, 0px) + var(--s-4)); z-index: 2;
-  font: 500 12px/1.4 var(--font-sans);
-  padding: 3px 8px; border-radius: 4px;
-  color: var(--fg); background: rgba(var(--wash), 0.78);
-}
 /* Watermark zone: bottom-right of the drawn frame. Nothing may cover or blur it. */
 .film { --wm-w: 12%; --wm-h: 14%; }
 @media (max-width: 767px), (max-aspect-ratio: 1/1) {
@@ -360,8 +354,7 @@ html.has-node input { cursor: text; }
   .hero__ctas .btn { flex: 1 1 0; padding: 0 var(--s-3); }
   .hero__status { display: none; }
   .hero__cue { display: none; }
-  .hero .film__label { bottom: auto; top: calc(var(--hdr-h) + var(--s-2)); }
-}
+  .hero }
 
 /* ── Section scaffolding ──────────────────────────────────── */
 .sec-head { display: grid; gap: var(--s-4); }

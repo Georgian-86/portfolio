@@ -34,7 +34,7 @@ export function renderHero() {
     <div class="hero__stage" data-node="Scroll">
       <div class="hero__film" data-film></div>
       <div class="hero__copy">
-        <p class="hero__kicker label"><span class="status__dot" aria-hidden="true"></span>${esc(h.kicker)}</p>
+        <p class="hero__kicker label">${esc(h.kicker)}</p>
         <h1 id="hero-h1" class="hero__h1" data-node="">${h.lines.map((l, i) => `<span class="hero__line">${lineHtml(l, i)}</span>`).join(' ')}</h1>
         <div class="hero__ctas">
           <a class="btn btn--primary" href="${waLink()}" target="_blank" rel="noopener" data-node="Chat">${icon.whatsapp}<span>${esc(brand.ctaLabel)}</span></a>
@@ -49,11 +49,11 @@ export function renderHero() {
   const revealed = new Promise((ok) => { reveal = ok; });
   const film = el.querySelector('[data-film]');
   mountFilm(film, { ...h.film, start: 'top top', end: 'bottom bottom', introGate: revealed });
-  // Over the frames, under the "AI-generated footage" label: focus-pull blur and the paper wash.
+  // Over the frames: focus-pull blur and the paper wash.
   // Both stay out of the watermark corner (.hero__focus mask, .hero__scrim width/height).
   const focus = Object.assign(document.createElement('div'), { className: 'hero__focus' });
   const scrim = Object.assign(document.createElement('div'), { className: 'hero__scrim' });
-  film.querySelector('.film__label').before(focus, scrim);
+  film.append(focus, scrim);
 
   const cue = el.querySelector('.hero__cue');
   const syncCue = () => cue.classList.toggle('is-gone', scrollY > 8);

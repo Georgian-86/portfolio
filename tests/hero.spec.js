@@ -191,7 +191,8 @@ test('hero copy: the v3 headline, no clutter props, no Untangled counter', async
   await expect(page.locator('.prop, .hero__props')).toHaveCount(0);
   await expect(page.locator('.untangled, .hdr__progress')).toHaveCount(0);
   await expect(page.locator('body')).not.toContainText('Less chaos');
-  await expect(page.locator(FILM)).toContainText('AI-generated footage');
+  await expect(page.locator(FILM)).not.toContainText('AI-generated');
+  await expect(page.locator('.hdr__id .status__dot, .hero__kicker .status__dot')).toHaveCount(0);
 });
 
 test('reduced motion: hero shows every line and the CTA statically, no blur, no pin', async ({ browser }) => {

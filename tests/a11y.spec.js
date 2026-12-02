@@ -174,17 +174,3 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 1920, height: 880 }, { 
   });
 }
 
-test('the scrim never covers the hero "AI-generated footage" label (desktop)', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
-  const onTop = await page.locator('[data-sec="01"] .film__label').evaluate((el) => {
-    // Both are absolutely positioned siblings with z-index auto, so paint order is DOM order:
-    // the label must come after the scrim (painted above it).
-    const scrim = el.parentElement.querySelector('.hero__scrim');
-    const z = (n) => getComputedStyle(n).zIndex;
-    return !!scrim && getComputedStyle(scrim).display !== 'none'
-      && !!(scrim.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)
-      && z(scrim) === 'auto' && (z(el) === 'auto' || Number(z(el)) > 0);
-  });
-  expect(onTop).toBe(true);
-});

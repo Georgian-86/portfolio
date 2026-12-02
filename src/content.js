@@ -140,7 +140,7 @@ export const about = {
     title: 'How this site is built',
     rows: [
       ['Stack', 'Vite, vanilla JS, GSAP, Lenis and three.js'],
-      ['Films', 'AI-generated, scrubbed frame by frame on a canvas'],
+      ['Films', 'Scrubbed frame by frame on a canvas'],
       ['Budget', 'First screen under 2 MB on mobile, 60 fps target'],
       ['Tests', 'Playwright: no jumps, no stalls, reduced motion, 320–1920 px'],
       ['Honesty', 'Demos say “Sample”. Unknowns say TBC.'],

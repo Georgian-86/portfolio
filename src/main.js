@@ -22,7 +22,6 @@ function renderHeader() {
   $('[data-hdr]').innerHTML = `
     <div class="hdr__pill">
       <a class="hdr__id" href="#main" aria-label="${esc(brand.fullName)}, back to top" data-node="Top">
-        <span class="status__dot" aria-hidden="true"></span>
         <span class="hdr__name">${esc(brand.fullName)}</span>
       </a>
       <ul class="hdr__links" role="list">

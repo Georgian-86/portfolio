@@ -41,10 +41,7 @@ export function mountFilm(el, { name, desktop, mobile, start = 'top top', end = 
   poster.fetchPriority = 'high';
   const canvas = document.createElement('canvas');
   canvas.className = 'film__canvas';
-  const label = document.createElement('span');
-  label.className = 'film__label';
-  label.textContent = 'AI-generated footage';
-  el.append(poster, canvas, label);
+  el.append(poster, canvas);
   const ctx = canvas.getContext('2d');
 
   let set = null;

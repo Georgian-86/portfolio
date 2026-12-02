@@ -21,7 +21,7 @@ Any agent or session working on this repo starts here. This file holds the curre
 2. **Build approach:** build on the existing code. Do not start from scratch.
 3. **Films:** only the hero film (`public/film/hero/`) remains, kept by the owner's choice. Sections 03–04 use the code-built desk world (`src/world/`) instead of the night and sheet films (owner decision 2026-11-28).
    **The hero film** is used full-bleed as a scroll-scrubbed scene.
-   - **Their visible Flow watermark must stay visible.** Never crop, blur, cover, darken or scale it out of view. Keep the "AI-generated footage" label.
+   - **Their visible Flow watermark must stay visible.** Never crop, blur, cover, darken or scale it out of view. The baked-in mark is the disclosure: the separate "AI-generated footage" text label was removed at the owner's request (2026-12-02), and no "AI-generated" copy appears elsewhere.
    - The owner asked to hide it several times. The answer is no. Offer the alternatives instead: free stock footage (Pexels/Pixabay), the owner's own phone footage, a paid tool's legitimately clean export, or code or three.js scenes.
 4. **Honesty rules:**
    - StepQ: "Client project · Website + iOS + Android".
