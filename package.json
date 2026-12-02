@@ -7,9 +7,12 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vite build && playwright test"
+    "test": "vite build && playwright test",
+    "test:api": "node --test 'server/**/*.test.mjs'"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "@vercel/functions": "^3.12.0",
     "gsap": "3.13.0",
     "lenis": "1.3.11",
     "three": "0.187.0"

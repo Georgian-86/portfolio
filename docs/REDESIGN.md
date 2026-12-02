@@ -53,6 +53,7 @@ Any agent or session working on this repo starts here. This file holds the curre
 
 ## 6. Open items needing the owner
 - WhatsApp number, email, Calendly link and reply-time promise.
+- WhatsApp reply agent credentials (Meta app, number, tokens, Anthropic key): steps in `docs/WHATSAPP_AGENT.md`.
 - His roles at TeachGenie and Brivia, a StepQ quote, real automation examples, a photo, project screenshots, CV, LinkedIn and GitHub URLs, a logo, and a custom domain.
 - The book-flip inspiration reel (details pending).
 
