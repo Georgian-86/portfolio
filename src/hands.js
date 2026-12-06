@@ -1,33 +1,17 @@
-// Footer: two hands drawn in pixels reach for each other. Left = you (ink), right = the agent (mint).
-// The hands are built from a few soft shapes (no image asset), blurred, and sampled into a grid of
-// squares whose size follows the blur, so the edges dissolve into pixels. As the footer scrolls in
-// the squares gather from a scatter and the hands slide together until the fingertips almost touch;
-// the Node lights in the gap. The pointer pushes pixels aside. Canvas 2D, DPR ≤ 2, paused off screen,
-// static end state under reduced motion.
+// Footer: two hands in pixels, almost touching. The source is Michelangelo's "Creation of Adam"
+// (public domain): public/footer/hands.png is a 420×80 mask cut from it (R = shade, G = which hand,
+// A = mask; see docs/research/footer-hands.md). The mask is sampled into a grid and Bayer-dithered
+// into squares, so shadows are dense and highlights sparse. Left = you (ink), right = the agent
+// (green and mint). As the footer scrolls in, the pixels gather from a loose, blurred scatter and
+// the hands slide together; the Node lights in the gap. The pointer pushes pixels aside, and pixels
+// under the sign-off text dim so it stays readable. Canvas 2D, DPR ≤ 2, paused off screen, static
+// end state under reduced motion.
 import { reducedQuery, fineQuery, clamp } from './ui.js';
 
-// One left hand, pointing right, in a local box ~600×300 with the index fingertip at (TIP_X, TIP_Y).
-const TIP_X = 575, TIP_Y = 136;
-function hand(ctx) {
-  const line = (pts, w) => {
-    ctx.lineWidth = w;
-    ctx.beginPath();
-    ctx.moveTo(pts[0], pts[1]);
-    for (let i = 2; i < pts.length; i += 4) ctx.quadraticCurveTo(pts[i], pts[i + 1], pts[i + 2], pts[i + 3]);
-    ctx.stroke();
-  };
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  line([-300, 250, 40, 222, 300, 182], 74); // forearm, a little wider toward the elbow
-  line([-300, 262, 20, 236, 230, 196], 88);
-  ctx.beginPath(); ctx.ellipse(360, 168, 86, 64, -0.12, 0, Math.PI * 2); ctx.fill(); // palm
-  line([318, 128, 360, 92, 420, 96], 36); // thumb
-  line([410, 146, 490, 128, 562, 135], 30); // index finger, reaching
-  // middle, ring and little fingers curled under the palm
-  line([420, 170, 466, 176, 458, 206], 32);
-  line([408, 196, 448, 206, 434, 232], 30);
-  line([388, 218, 420, 232, 404, 250], 27);
-}
+const SRC = '/footer/hands.png';
+const IMG_W = 420, IMG_H = 80, GAP_X = 289, GAP_Y = 42; // fingertip gap in the mask
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
+const easeOut = (x) => 1 - (1 - x) ** 3;
 
 export function mountHands(host) {
   const canvas = document.createElement('canvas');
@@ -37,79 +21,80 @@ export function mountHands(host) {
   const node = host.querySelector('.hands__node');
   const ctx = canvas.getContext('2d');
   const css = getComputedStyle(document.documentElement);
-  const INK = css.getPropertyValue('--ink').trim() || '#14171c';
-  const GREEN = css.getPropertyValue('--signal-ink').trim() || '#0f6b4c';
-  const MINT = css.getPropertyValue('--signal').trim() || '#74d8b2';
-  const INK2 = css.getPropertyValue('--ink-2').trim() || '#5c5549';
+  const C = {
+    ink: css.getPropertyValue('--ink').trim() || '#14171c',
+    ink2: css.getPropertyValue('--ink-2').trim() || '#5c5549',
+    green: css.getPropertyValue('--signal-ink').trim() || '#0f6b4c',
+    mint: css.getPropertyValue('--signal').trim() || '#74d8b2',
+  };
+  const img = new Image();
+  img.decoding = 'async';
+  img.src = SRC;
 
-  let W = 0, H = 0, dpr = 1, cell = 7, dots = [], gap = { x: 0, y: 0 }, slide = 0;
+  let W = 0, H = 0, dpr = 1, dots = [], slide = 0, knock = [];
   let p = reducedQuery.matches ? 1 : 0, shown = p, visible = false, raf = 0;
   const ptr = { x: -1e4, y: -1e4, on: false };
 
   const layout = () => {
     const r = host.getBoundingClientRect();
     W = Math.round(r.width); H = Math.round(r.height);
-    if (!W || !H) return;
+    if (!W || !H || !img.complete || !img.naturalWidth) return;
     dpr = Math.min(2, devicePixelRatio || 1);
     canvas.width = W * dpr; canvas.height = H * dpr;
     canvas.style.width = `${W}px`; canvas.style.height = `${H}px`;
-    cell = W < 600 ? 5 : W < 1100 ? 6 : 7;
+    const narrow = W < 700;
+    const cell = narrow ? 4 : 5;
+    // Desktop: zoomed so the hands fill the stage, gap right of centre as in the fresco, arms running
+    // off both edges. Phones: zoom further and centre the gap.
+    const drawW = narrow ? W * 2.1 : W * 1.32;
+    const drawH = drawW * (IMG_H / IMG_W);
+    const ox = (narrow ? W * 0.5 : W * 0.64) - (GAP_X / IMG_W) * drawW;
+    const oy = narrow ? H * 0.6 - drawH / 2 : (H - drawH) * 0.55;
+    const gx = ox + (GAP_X / IMG_W) * drawW, gy = oy + (GAP_Y / IMG_H) * drawH;
+    if (node) node.style.transform = `translate(${gx}px, ${gy}px)`;
 
-    // Draw both hands into two low-res masks (one pixel per cell): a light blur for the silhouette
-    // and a heavy blur for "thickness", which shades the hand. Then dither the tone with a Bayer matrix.
     const cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
-    // hand scale, in cells: on phones only the hand and wrist show, the arms run off the edges
-    const s = 0.88 * Math.min((W * 0.5) / (W < 700 ? 380 : TIP_X + 40), (H * 0.95) / 300) / cell;
-    const gapCells = Math.max(3, Math.round((W < 600 ? 14 : 26) / cell));
-    const cx = cols / 2, cy = rows * 0.5;
-    const sample = (blur) => {
-      const m = document.createElement('canvas');
-      m.width = cols; m.height = rows;
-      const mc = m.getContext('2d', { willReadFrequently: true });
-      const draw = (color, mirror, dy) => {
-        mc.save();
-        mc.filter = `blur(${blur}px)`;
-        mc.fillStyle = mc.strokeStyle = color;
-        mc.translate(cx, cy + dy);
-        if (mirror) mc.scale(-1, 1);
-        mc.translate(-gapCells / 2, 0);
-        mc.scale(s, s);
-        mc.translate(-TIP_X, -TIP_Y);
-        hand(mc);
-        mc.restore();
-      };
-      draw('#f00', false, -rows * 0.04); // left hand, a touch higher
-      draw('#00f', true, rows * 0.05);   // right hand, a touch lower
-      return mc.getImageData(0, 0, cols, rows).data;
-    };
-    const edge = sample(0.7), body = sample(3.2);
-    const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
-    gap = { x: W / 2, y: H / 2 + ((rows * 0.005) * cell) };
-    slide = W * 0.14;
+    const m = document.createElement('canvas');
+    m.width = cols; m.height = rows;
+    const mc = m.getContext('2d', { willReadFrequently: true });
+    mc.imageSmoothingEnabled = true;
+    mc.drawImage(img, ox / cell, oy / cell, drawW / cell, drawH / cell);
+    const data = mc.getImageData(0, 0, cols, rows).data;
+
+    // Pixels under the sign-off text dim, so the text overlaps the drawing and stays readable.
+    knock = [...host.parentElement.querySelectorAll('[data-knock]')].map((k) => {
+      const b = k.getBoundingClientRect();
+      return { x0: b.left - r.left, y0: b.top - r.top, x1: b.right - r.left, y1: b.bottom - r.top };
+    });
+
+    slide = W * (narrow ? 0.22 : 0.12);
     dots = [];
-    let seed = 7;
+    let seed = 11;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
         const i = (y * cols + x) * 4;
-        const a = edge[i + 3] / 255;
-        if (a < 0.2) continue;
-        const thick = body[i + 3] / 255;
-        const tone = a * (0.32 + 0.68 * thick) + (rnd() - 0.5) * 0.12;
+        const a = data[i + 3] / 255;
+        if (a < 0.35) continue;
+        const shade = data[i] / 255;
+        const tone = clamp(0.3 + shade * 0.85) * a + (rnd() - 0.5) * 0.06;
         if (tone < BAYER[(y % 4) * 4 + (x % 4)]) continue;
-        const right = edge[i + 2] > edge[i];
+        const px = x * cell + cell / 2, py = y * cell + cell / 2;
+        const right = data[i + 1] > 127;
+        // distance outside the nearest text box: pixels inside it dim, and the dimming fades out over
+        // 48px so there is no hard rectangle
+        const out = Math.min(...knock.map((k) => Math.hypot(Math.max(k.x0 - px, 0, px - k.x1), Math.max(k.y0 - py, 0, py - k.y1))), 1e4);
+        const dim = 0.14 + 0.86 * clamp(out / 48);
         dots.push({
-          x: x * cell + cell / 2, y: y * cell + cell / 2,
-          size: cell * (tone > 0.75 ? 0.78 : 0.62),
-          right, dark: tone > 0.62,
-          // scatter start: outward and a bit vertical, so the hands "assemble" from loose pixels
-          sx: (right ? 1 : -1) * (40 + rnd() * 220), sy: (rnd() - 0.5) * 180,
-          delay: rnd() * 0.35,
-          ox: 0, oy: 0,
+          x: px, y: py, size: cell * (tone > 0.7 ? 0.82 : 0.66),
+          color: right ? (tone > 0.55 ? C.green : C.mint) : (tone > 0.55 ? C.ink : C.ink2),
+          alpha: dim,
+          right,
+          sx: (right ? 1 : -1) * (30 + rnd() * 180), sy: (rnd() - 0.5) * 140,
+          delay: rnd() * 0.35, ox: 0, oy: 0,
         });
       }
     }
-    if (node) node.style.transform = `translate(${gap.x}px, ${gap.y}px)`;
     paint();
   };
 
@@ -117,23 +102,22 @@ export function mountHands(host) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     const t = shown;
-    const reach = 1 - easeOut(clamp((t - 0.35) / 0.65));
+    const reach = 1 - easeOut(clamp((t - 0.3) / 0.7));
     for (const d of dots) {
       const k = easeOut(clamp((t - d.delay) / 0.6));
       const inv = 1 - k;
-      // pointer push (fine pointers): eased offset per pixel
       if (ptr.on) {
         const dx = d.x - ptr.x, dy = d.y - ptr.y, dist = Math.hypot(dx, dy);
-        const f = Math.max(0, 1 - dist / 110) ** 2;
-        const tx = dist ? (dx / dist) * 26 * f : 0, ty = dist ? (dy / dist) * 26 * f : 0;
-        d.ox += (tx - d.ox) * 0.18; d.oy += (ty - d.oy) * 0.18;
-      } else { d.ox *= 0.88; d.oy *= 0.88; }
+        const f = Math.max(0, 1 - dist / 100) ** 2;
+        const tx = dist ? (dx / dist) * 22 * f : 0, ty = dist ? (dy / dist) * 22 * f : 0;
+        d.ox += (tx - d.ox) * 0.2; d.oy += (ty - d.oy) * 0.2;
+      } else { d.ox *= 0.86; d.oy *= 0.86; }
       const x = d.x + d.sx * inv + (d.right ? slide : -slide) * reach + d.ox;
       const y = d.y + d.sy * inv + d.oy;
-      // while scattered the pixels are bigger and fainter (the "blur"); they sharpen as they land
-      const size = d.size * (1 + inv * 1.4);
-      ctx.globalAlpha = clamp(0.15 + k * 0.85) * (d.right ? 0.95 : 0.9);
-      ctx.fillStyle = d.right ? (d.dark ? GREEN : MINT) : (d.dark ? INK : INK2);
+      // scattered pixels are bigger and fainter (the blur); they sharpen as they land
+      const size = d.size * (1 + inv * 1.6);
+      ctx.globalAlpha = d.alpha * clamp(0.12 + k * 0.88);
+      ctx.fillStyle = d.color;
       ctx.fillRect(x - size / 2, y - size / 2, size, size);
     }
     ctx.globalAlpha = 1;
@@ -150,7 +134,7 @@ export function mountHands(host) {
   };
   const kick = () => { if (!raf && visible && !reducedQuery.matches) raf = requestAnimationFrame(tick); };
 
-  // Progress: from the host entering the viewport to its middle reaching 60% of the screen.
+  // Progress: from the stage entering the viewport to its middle reaching 55% of the screen.
   const onScroll = () => {
     if (reducedQuery.matches) return;
     const r = host.getBoundingClientRect();
@@ -169,9 +153,8 @@ export function mountHands(host) {
   host.addEventListener('pointerleave', () => { ptr.on = false; kick(); });
   reducedQuery.addEventListener('change', () => { if (reducedQuery.matches) { p = shown = 1; paint(); } else onScroll(); });
   new ResizeObserver(() => layout()).observe(host);
-  layout();
+  img.addEventListener('load', () => { layout(); onScroll(); });
+  document.fonts?.ready.then(layout); // the knockout boxes depend on the text's final size
+  if (img.complete) layout();
   onScroll();
-  if (reducedQuery.matches) { shown = 1; paint(); }
 }
-
-function easeOut(x) { return 1 - (1 - x) ** 3; }

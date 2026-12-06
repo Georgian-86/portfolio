@@ -168,9 +168,9 @@ export function renderContact() {
   el.querySelectorAll('.contact__ctas .btn').forEach((b) => magnetic(b, gsap));
 }
 
-// Footer: the page signs off on paper. Two pixel hands (you and the agent) reach for each other and
-// the Node lights between the fingertips; below, the sign-off line, three quiet columns and the name
-// at a normal size, with the G·K mark.
+// Footer: the page signs off on paper. Two pixel hands from the Creation of Adam (you and the agent)
+// almost touch and the Node lights between the fingertips; the sign-off line sits over the drawing.
+// Below: three quiet columns and the name at a normal size, with the G·K mark.
 export function renderFooter() {
   const el = document.querySelector('[data-foot]');
   const out = ([label, key]) => (brand[key] === 'TBC'
@@ -178,12 +178,14 @@ export function renderFooter() {
     : `<li><a href="${esc(brand[key])}" target="_blank" rel="noopener">${esc(label)}<span aria-hidden="true"> ↗</span></a></li>`);
   el.innerHTML = `
     <div class="wrap">
-      <div class="hands" aria-hidden="true"><span class="hands__node"></span></div>
-      <div class="foot__grid">
+      <div class="foot__stage">
+        <div class="hands" aria-hidden="true"><span class="hands__node"></span></div>
         <div class="foot__sign">
-          <p class="foot__h">${accent(ft.h2)}</p>
-          <p class="foot__sub">${esc(ft.sub)}</p>
+          <p class="foot__h" data-knock>${accent(ft.h2)}</p>
+          <p class="foot__sub" data-knock>${esc(ft.sub)}</p>
         </div>
+      </div>
+      <div class="foot__grid">
         <nav class="foot__col" aria-label="Footer">
           <p class="foot__k">${esc(ft.menuTitle)}</p>
           <ul role="list">${nav.map((l) => `<li><a href="${l.href}">${esc(l.label)}</a></li>`).join('')}</ul>
@@ -213,5 +215,5 @@ export function renderFooter() {
     </div>`;
   mountHands(el.querySelector('.hands'));
   if (reducedQuery.matches) return;
-  rise(el, el.querySelectorAll('.foot__sign > *, .foot__col, .foot__id'));
+  rise(el, el.querySelectorAll('.foot__col, .foot__id'));
 }
