@@ -215,18 +215,17 @@ export const contact = {
   email: 'Email',
 };
 
-// Night footer. {word} is the serif accent word.
+// Footer. {word} is the serif accent word.
 export const footer = {
   h2: 'Okay, that’s enough {scrolling}.',
-  cta: 'Let’s talk',
+  sub: 'If something here sounded like your problem, say hi. I reply in plain English.',
   menuTitle: 'Menu',
   followTitle: 'Follow',
+  talkTitle: 'Talk',
   follow: [['LinkedIn', 'linkedin'], ['GitHub', 'github'], ['CV', 'cv']],
-  emailLabel: 'Email me',
+  copy: '© 2026 Golu Kumar',
   note: 'Designed, built and tested by hand.',
-  copy: '© 2026 Golu Kumar · Independent developer',
   top: 'Back to top',
-  wordmark: ['GOLU', 'KUMAR'],
 };
 
 export const nav = [

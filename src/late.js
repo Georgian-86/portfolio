@@ -167,55 +167,57 @@ export function renderContact() {
   el.querySelectorAll('.contact__ctas .btn').forEach((b) => magnetic(b, gsap));
 }
 
-// The night footer: one last line, the ways to reach me, and the name as a giant wordmark that
-// rises out of the bottom edge as the footer arrives.
+// Footer: the page signs off on paper. The Wire draws across the top and ends at the Node; below it,
+// the sign-off line, three quiet columns and the name at a normal size, with the G·K mark.
 export function renderFooter() {
   const el = document.querySelector('[data-foot]');
-  const link = ([label, key]) => (brand[key] === 'TBC'
+  const out = ([label, key]) => (brand[key] === 'TBC'
     ? `<li><span class="foot__tbc">${esc(label)} ${tbc('TBC')}</span></li>`
-    : `<li><a href="${esc(brand[key])}" target="_blank" rel="noopener">${esc(label)} <span aria-hidden="true">↗</span></a></li>`);
-  const mark = ft.wordmark.map((w) => [...w].map((c) => `<span class="foot__ch">${esc(c)}</span>`).join('')).join('<span class="foot__ch foot__dot"><i></i></span>');
+    : `<li><a href="${esc(brand[key])}" target="_blank" rel="noopener">${esc(label)}<span aria-hidden="true"> ↗</span></a></li>`);
   el.innerHTML = `
-    <div class="foot__slab">
-      <div class="wrap foot__grid">
-        <div class="foot__main">
+    <div class="wrap">
+      <div class="foot__wire" aria-hidden="true"><i></i><span class="foot__node"></span></div>
+      <div class="foot__grid">
+        <div class="foot__sign">
           <p class="foot__h">${accent(ft.h2)}</p>
-          <a class="btn btn--primary foot__cta" href="${waLink()}" target="_blank" rel="noopener" data-node="Chat">${icon.whatsapp}<span>${esc(ft.cta)}</span></a>
-          <div class="foot__email">
-            <p class="label">${esc(ft.emailLabel)}</p>
-            ${brand.email === 'TBC' ? `<p class="foot__mail">${tbc('TBC')}</p>` : `<a class="foot__mail" href="mailto:${esc(brand.email)}">${esc(brand.email)}</a>`}
-          </div>
+          <p class="foot__sub">${esc(ft.sub)}</p>
         </div>
         <nav class="foot__col" aria-label="Footer">
-          <p class="label">${esc(ft.menuTitle)}</p>
+          <p class="foot__k">${esc(ft.menuTitle)}</p>
           <ul role="list">${nav.map((l) => `<li><a href="${l.href}">${esc(l.label)}</a></li>`).join('')}</ul>
         </nav>
         <div class="foot__col">
-          <p class="label">${esc(ft.followTitle)}</p>
-          <ul role="list">${ft.follow.map(link).join('')}</ul>
+          <p class="foot__k">${esc(ft.followTitle)}</p>
+          <ul role="list">${ft.follow.map(out).join('')}</ul>
+        </div>
+        <div class="foot__col">
+          <p class="foot__k">${esc(ft.talkTitle)}</p>
+          <ul role="list">
+            <li><a href="${waLink()}" target="_blank" rel="noopener" data-node="Chat">${esc(brand.ctaLabel)}<span aria-hidden="true"> ↗</span></a></li>
+            <li><a href="${bookLink()}" target="_blank" rel="noopener" data-node="Book">${esc(ct.book)}<span aria-hidden="true"> ↗</span></a></li>
+            ${brand.email === 'TBC' ? `<li><span class="foot__tbc">${esc(ct.email)} ${tbc('TBC')}</span></li>` : `<li><a href="mailto:${esc(brand.email)}">${esc(brand.email)}</a></li>`}
+          </ul>
         </div>
       </div>
-      <div class="wrap foot__row">
+      <div class="foot__id">
+        <a class="foot__name" href="#main" data-node="Top">${icon.mark}<span>${esc(brand.fullName)}</span></a>
+        <p class="foot__role">${esc(brand.role)}</p>
+      </div>
+      <div class="foot__row">
         <span class="label">${esc(ft.copy)}</span>
         <span class="label foot__note">${esc(ft.note)}</span>
         <a class="label foot__top" href="#main" data-node="Top">${esc(ft.top)} <span aria-hidden="true">↑</span></a>
       </div>
-      <p class="foot__mark" aria-hidden="true">${mark}</p>
     </div>`;
-  const slab = el.querySelector('.foot__slab');
-  const chars = [...el.querySelectorAll('.foot__ch')];
-  magnetic(el.querySelector('.foot__cta'), gsap);
-  if (reducedQuery.matches) return;
-  gsap.fromTo(slab, { scale: 0.94, yPercent: 6 }, {
-    scale: 1, yPercent: 0, ease: 'none',
-    scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 30%', scrub: 0.8 },
+  const wire = el.querySelector('.foot__wire i');
+  const node = el.querySelector('.foot__node');
+  if (reducedQuery.matches) { node.classList.add('is-on'); return; }
+  gsap.fromTo(wire, { scaleX: 0 }, {
+    scaleX: 1, ease: 'none',
+    scrollTrigger: {
+      trigger: el, start: 'top 90%', end: 'top 40%', scrub: 0.8,
+      onUpdate: (st) => node.classList.toggle('is-on', st.progress > 0.98),
+    },
   });
-  gsap.fromTo(el.querySelectorAll('.foot__main > *, .foot__col'), { autoAlpha: 0, y: 40 }, {
-    autoAlpha: 1, y: 0, ease: easeOut, stagger: 0.06,
-    scrollTrigger: { trigger: el, start: 'top 80%', end: 'top 25%', scrub: 0.8 },
-  });
-  gsap.fromTo(chars, { yPercent: 105 }, {
-    yPercent: 0, ease: easeOut, stagger: 0.04,
-    scrollTrigger: { trigger: el.querySelector('.foot__mark'), start: 'top bottom', end: 'bottom bottom', scrub: 0.8 },
-  });
+  rise(el, el.querySelectorAll('.foot__sign > *, .foot__col, .foot__id'));
 }

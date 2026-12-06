@@ -165,12 +165,12 @@ test('04a this is my thing: the Node walks the wire and lights every service', a
   await expect.poll(() => sec.locator('.thing__item.is-on').count()).toBe(9);
 });
 
-test('footer: night slab with the last line, links and the name', async ({ page }) => {
+test('footer: the sign-off line, links and the name', async ({ page }) => {
   await page.goto('/');
   const f = page.locator('footer.foot');
   await expect(f).toContainText('Okay, that’s enough scrolling.');
-  await expect(f.locator('a[href*="wa.me"]')).toHaveCount(1);
-  await expect(f.locator('.foot__mark')).toHaveAttribute('aria-hidden', 'true');
+  await expect(f.locator('a[href*="wa.me"]').first()).toBeAttached();
+  await expect(f.locator('.foot__name')).toContainText('Golu Kumar');
 });
 
 test('07 about: "How this site is built" and TBC chips for missing links', async ({ page }) => {
