@@ -12,6 +12,7 @@ import { renderServices } from './services.js';
 import { renderScenes } from './scenes.js';
 import { renderWork } from './work.js';
 import { renderProcess, renderAbout, renderContact } from './late.js';
+import { renderBrands, renderExperience } from './record.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -171,8 +172,10 @@ renderBar();
 const hero = renderHero();
 const services = renderServices();
 const scenes = renderScenes();
+renderBrands();
 renderWork();
 renderProcess();
+renderExperience();
 renderAbout();
 renderContact();
 const lenis = smoothScroll();

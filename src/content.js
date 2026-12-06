@@ -122,6 +122,45 @@ export const work = {
   ask: 'Ask about it',
 };
 
+// Brands I've worked with. Wordmarks are set in type until the owner sends logo files (logo: 'TBC').
+// Only real names already confirmed elsewhere on the site; add more here as they are confirmed.
+export const brands = {
+  h2: 'Brands I’ve worked with.',
+  lead: 'Startups and businesses that trusted me with their product.',
+  items: [
+    { id: 'stepq', name: 'StepQ', rel: 'Client', what: 'Website, iOS and Android', logo: 'TBC' },
+    { id: 'teachgenie', name: 'TeachGenie.ai', rel: 'Founding team', what: 'AI teaching assistant', logo: 'TBC' },
+    { id: 'brivia', name: 'Brivia Club', rel: 'Founding team', what: 'Networking platform', logo: 'TBC' },
+  ],
+  next: { name: 'Your brand', rel: 'Next', what: 'Tell me what you’re building', message: 'Hi Golu, I’d like to work with you on my brand.' },
+  logos: 'Logos TBC',
+};
+
+// Experience, newest first. Dates, roles and highlights the owner has not confirmed stay 'TBC'.
+export const experience = {
+  h2: 'Where I’ve worked.',
+  lead: 'Independent work, plus two products I helped start from day one.',
+  roles: [
+    {
+      id: 'independent', org: 'Independent', title: 'Developer, AI agents, automations, websites and apps',
+      from: 'TBC', to: 'Now', kind: 'Freelance',
+      text: 'Building for clients end to end: from the first call to handover. StepQ’s website and both mobile apps are one of these projects.',
+      tags: ['AI agents', 'WhatsApp agents', 'Automations', 'Websites', 'Apps'],
+    },
+    {
+      id: 'teachgenie', org: 'TeachGenie.ai', title: 'TBC', from: 'TBC', to: 'TBC', kind: 'Founding team',
+      text: 'An AI teaching assistant that makes lesson plans, slides and quizzes in a couple of minutes.',
+      tags: ['AI product'],
+    },
+    {
+      id: 'brivia', org: 'Brivia Club', title: 'TBC', from: 'TBC', to: 'TBC', kind: 'Founding team',
+      text: 'A networking platform for builders. Swipe. Match. Build.',
+      tags: ['Networking platform'],
+    },
+  ],
+  cv: 'Full CV',
+};
+
 export const process = {
   h2: 'Four steps. No surprises.',
   steps: [
@@ -159,6 +198,7 @@ export const contact = {
 export const nav = [
   { label: 'Services', href: '#services' },
   { label: 'Work', href: '#work' },
+  { label: 'Experience', href: '#experience' },
   { label: 'About', href: '#about' },
   { label: 'Contact', href: '#contact' },
 ];
@@ -167,10 +207,12 @@ export const menu = [
   { n: '01', label: 'What I build', href: '#services' },
   { n: '02', label: 'WhatsApp agents', href: '#whatsapp' },
   { n: '03', label: 'Automations', href: '#automations' },
-  { n: '04', label: 'Selected work', href: '#work' },
-  { n: '05', label: 'How I work', href: '#process' },
-  { n: '06', label: 'About', href: '#about' },
-  { n: '07', label: 'Contact', href: '#contact' },
+  { n: '04', label: 'Brands', href: '#brands' },
+  { n: '05', label: 'Selected work', href: '#work' },
+  { n: '06', label: 'How I work', href: '#process' },
+  { n: '07', label: 'Experience', href: '#experience' },
+  { n: '08', label: 'About', href: '#about' },
+  { n: '09', label: 'Contact', href: '#contact' },
 ];
 
 export const waLink = (text = brand.defaultMessage) =>

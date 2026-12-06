@@ -8,10 +8,10 @@ const scrollToSec = (page, sec, f = 0) => page.evaluate(([sec, f]) => {
   scrollTo(0, el.offsetTop + Math.max(0, el.offsetHeight - innerHeight) * f);
 }, [sec, f]);
 
-test('sections 01–08 exist in order with their themes', async ({ page }) => {
+test('sections exist in order with their themes', async ({ page }) => {
   await page.goto('/');
   const secs = await page.locator('main > section').evaluateAll((els) => els.map((e) => [e.dataset.sec, e.dataset.theme]));
-  expect(secs).toEqual([['01', 'paper'], ['02', 'night'], ['03', 'night'], ['04', 'paper'], ['05', 'paper'], ['06', 'paper'], ['07', 'night'], ['08', 'paper']]);
+  expect(secs).toEqual([['01', 'paper'], ['02', 'night'], ['03', 'night'], ['04', 'paper'], ['04b', 'paper'], ['05', 'paper'], ['06', 'paper'], ['06b', 'paper'], ['07', 'night'], ['08', 'paper']]);
 });
 
 test('the night layer fades in for night sections and out for paper ones (opacity only)', async ({ page }) => {
@@ -166,7 +166,7 @@ test('every menu link scrolls to its section', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const hrefs = await page.locator('#menu a[href^="#"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-  expect(hrefs).toEqual(['#services', '#whatsapp', '#automations', '#work', '#process', '#about', '#contact']);
+  expect(hrefs).toEqual(['#services', '#whatsapp', '#automations', '#brands', '#work', '#process', '#experience', '#about', '#contact']);
   for (const h of hrefs) await expect(page.locator(h)).toHaveCount(1);
 });
 
@@ -187,4 +187,18 @@ test('at most one red alert colour anywhere on the page', async ({ page }) => {
     return [cs.color, cs.backgroundColor].some((c) => c.replace(/\s/g, '') === 'rgb(224,92,92)');
   }).length);
   expect(reds).toBeLessThanOrEqual(1);
+});
+
+test('04b brands and 06b experience render real names only, with TBC chips for unknowns', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await gotoReady(page);
+  const brands = page.locator('[data-sec="04b"]');
+  await expect(brands.locator('.brand')).toHaveCount(4);
+  for (const n of ['StepQ', 'TeachGenie.ai', 'Brivia Club']) await expect(brands).toContainText(n);
+  await expect(brands.locator('.brand--next a')).toHaveAttribute('href', /wa\.me/);
+  const exp = page.locator('[data-sec="06b"]');
+  await expect(exp.locator('.role')).toHaveCount(3);
+  await scrollToSec(page, '06b', 1);
+  await expect(exp.locator('.role').first().locator('.tbc').first()).toBeVisible();
+  await expect.poll(() => exp.locator('.role.is-on').count()).toBe(3);
 });

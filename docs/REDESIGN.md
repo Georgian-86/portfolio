@@ -10,7 +10,7 @@ Any agent or session working on this repo starts here. This file holds the curre
 - **Stack:** Vite 7, vanilla JS, GSAP 3.13 (ScrollTrigger and SplitText are free and included), Lenis, Playwright tests (`npm test`), and three.js where a scene needs real 3D (see §4).
 
 ## 2. Current phase
-**Redesign v3.1, "Desk by day, agent by night".** Sections 01–08 are built (hero, services particles, WhatsApp, automations, work Stage/List, process, about, contact). Next: owner content (TBC items in §6), project screenshots, then polish.
+**Redesign v3.1, "Desk by day, agent by night".** Sections 01–08 are built (hero, services particles, WhatsApp, automations, work Stage/List, process, about, contact), plus 04b Brands and 06b Experience (2026-12-06, `src/record.js`; personas and section order in `docs/PERSONAS.md`). Next: owner content (TBC items in §6), project screenshots, then polish.
 - **Plan:** `docs/superpowers/plans/2026-11-28-redesign-v3.md`. This is the spec: section flow, constraints and tasks.
 - **Ledger:** `.superpowers/sdd/2026-11-28-redesign-v3/progress.md` and `task-N-report.md`. This folder is git-ignored, so in a fresh cloud session it may be missing; if so, use `git log` and the plan checkboxes.
 - **Design tokens and section specs:** `docs/DESIGN.md`, written in Task 1.
