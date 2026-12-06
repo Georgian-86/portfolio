@@ -90,7 +90,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
   test(`at ${vp.width}: sampled body text contrast is ≥ 4.5`, async ({ page }) => {
     await page.setViewportSize(vp);
     await page.goto('/');
-    for (const sel of ['.svc__line', '.flow__text', '.panel__blurb', '.step__text', '.about__text .lead', '.readout dd', '.contact__row .lead', '.hero__status .label']) {
+    for (const sel of ['.svc__line', '.flow__text', '.panel__blurb', '.step__text', '.about__text .lead', '.contact__row .lead', '.hero__status .label']) {
       const visible = await page.locator(sel).first().isVisible();
       if (!visible) continue;
       expect(await contrastOf(page, sel), sel).toBeGreaterThanOrEqual(4.5);

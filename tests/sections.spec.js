@@ -11,7 +11,7 @@ const scrollToSec = (page, sec, f = 0) => page.evaluate(([sec, f]) => {
 test('sections exist in order with their themes', async ({ page }) => {
   await page.goto('/');
   const secs = await page.locator('main > section').evaluateAll((els) => els.map((e) => [e.dataset.sec, e.dataset.theme]));
-  expect(secs).toEqual([['01', 'paper'], ['02', 'night'], ['03', 'night'], ['04', 'paper'], ['04a', 'paper'], ['04b', 'paper'], ['05', 'paper'], ['06', 'paper'], ['06b', 'paper'], ['07', 'night'], ['08', 'paper']]);
+  expect(secs).toEqual([['01', 'paper'], ['02', 'night'], ['03', 'night'], ['04', 'paper'], ['04a', 'paper'], ['04b', 'paper'], ['05', 'paper'], ['06', 'paper'], ['07', 'night'], ['08', 'paper']]);
 });
 
 test('the night layer fades in for night sections and out for paper ones (opacity only)', async ({ page }) => {
@@ -152,6 +152,17 @@ test('06 process: four steps; the wire lights each as you scroll', async ({ page
   await expect(sec.locator('.process__cur')).toHaveText('04');
 });
 
+for (const [w, h] of [[1440, 900], [1280, 720], [1024, 640]]) {
+  test(`06 process at ${w}x${h}: while pinned, the heading and all four cards fit the screen`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await gotoReady(page);
+    await page.evaluate(() => { const el = document.querySelector('[data-sec="06"]'); scrollTo(0, el.offsetTop + (el.offsetHeight - innerHeight) * 0.5); });
+    await page.waitForTimeout(600);
+    const boxes = await page.locator('[data-sec="06"] .h2, [data-sec="06"] .card').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [r.top, r.bottom]; }));
+    for (const [t, b] of boxes) { expect(t).toBeGreaterThanOrEqual(0); expect(b).toBeLessThanOrEqual(h); }
+  });
+}
+
 test('04a this is my thing: the Node walks the wire and lights every service', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await gotoReady(page);
@@ -173,10 +184,10 @@ test('footer: the sign-off line, links and the name', async ({ page }) => {
   await expect(f.locator('.foot__name')).toContainText('Golu Kumar');
 });
 
-test('07 about: "How this site is built" and TBC chips for missing links', async ({ page }) => {
+test('07 about: no build readout, TBC chips for missing links', async ({ page }) => {
   await page.goto('/');
   const sec = page.locator('[data-sec="07"]');
-  await expect(sec).toContainText('How this site is built');
+  await expect(sec).not.toContainText('How this site is built');
   await expect(sec.locator('.about__links .tbc')).toHaveCount(3);
 });
 
@@ -192,7 +203,7 @@ test('every menu link scrolls to its section', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const hrefs = await page.locator('#menu a[href^="#"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-  expect(hrefs).toEqual(['#services', '#whatsapp', '#automations', '#brands', '#work', '#process', '#experience', '#about', '#contact']);
+  expect(hrefs).toEqual(['#services', '#whatsapp', '#automations', '#brands', '#work', '#process', '#about', '#contact']);
   for (const h of hrefs) await expect(page.locator(h)).toHaveCount(1);
 });
 
@@ -201,7 +212,7 @@ for (const id of ['03', '04', '07', '08']) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     await scrollToSectionEnd(page, `[data-sec="${id}"]`);
-    const last = page.locator(`[data-sec="${id}"] .scene__after > *, [data-sec="${id}"] .readout, [data-sec="${id}"] .contact__ctas`).last();
+    const last = page.locator(`[data-sec="${id}"] .scene__after > *, [data-sec="${id}"] .about__links, [data-sec="${id}"] .contact__ctas`).last();
     await expectClearsBar(page, last);
   });
 }
@@ -215,16 +226,12 @@ test('at most one red alert colour anywhere on the page', async ({ page }) => {
   expect(reds).toBeLessThanOrEqual(1);
 });
 
-test('04b brands and 06b experience render real names only, with TBC chips for unknowns', async ({ page }) => {
+test('04b brands render real names only, and the experience section is gone', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await gotoReady(page);
   const brands = page.locator('[data-sec="04b"]');
   await expect(brands.locator('.brand')).toHaveCount(4);
   for (const n of ['StepQ', 'TeachGenie.ai', 'Brivia Club']) await expect(brands).toContainText(n);
   await expect(brands.locator('.brand--next a')).toHaveAttribute('href', /wa\.me/);
-  const exp = page.locator('[data-sec="06b"]');
-  await expect(exp.locator('.role')).toHaveCount(3);
-  await scrollToSec(page, '06b', 1);
-  await expect(exp.locator('.role').first().locator('.tbc').first()).toBeVisible();
-  await expect.poll(() => exp.locator('.role.is-on').count()).toBe(3);
+  await expect(page.locator('[data-sec="06b"], #experience')).toHaveCount(0);
 });

@@ -12,7 +12,8 @@ sat = (mx - mn) / (mx + 1e-6)
 d = mx - mn + 1e-6
 hue = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
 skin = (sat > 0.23) & (hue > 6) & (hue < 50) & (mx > 0.36)
-m = Image.fromarray((skin * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))
+# No closing filter: it would fill the dark gaps between the fingers.
+m = Image.fromarray((skin * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(3))
 M = np.asarray(m) > 127
 H, W = M.shape
 lab = np.zeros((H, W), int); keep = np.zeros_like(M)
@@ -37,6 +38,8 @@ soft = np.asarray(lim.filter(ImageFilter.GaussianBlur(3))).astype(np.float32) / 
 sharp = lum + 1.6 * (lum - soft)
 v = sharp[keep]; lo, hi = np.percentile(v, 4), np.percentile(v, 98)
 shade = np.clip((sharp - lo) / (hi - lo), 0, 1) ** 1.25
+# The shadows between the fingers are not hand: drop them from the mask so no pixel lands there.
+keep = keep & (shade > 0.16)
 # R = light (0..255), G = which hand (0 left, 255 right), A = mask
 split = 289
 rgba = np.zeros((H, W, 4), np.uint8)

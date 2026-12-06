@@ -13,7 +13,7 @@ import { renderScenes } from './scenes.js';
 import { renderWork } from './work.js';
 import { renderProcess, renderAbout, renderContact, renderFooter } from './late.js';
 import { renderThing } from './thing.js';
-import { renderBrands, renderExperience } from './record.js';
+import { renderBrands } from './record.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -178,7 +178,6 @@ renderThing();
 renderBrands();
 renderWork();
 renderProcess();
-renderExperience();
 renderAbout();
 renderContact();
 renderFooter();

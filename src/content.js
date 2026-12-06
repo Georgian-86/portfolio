@@ -154,31 +154,6 @@ export const brands = {
   logos: 'Logos TBC',
 };
 
-// Experience, newest first. Dates, roles and highlights the owner has not confirmed stay 'TBC'.
-export const experience = {
-  h2: 'Where I’ve worked.',
-  lead: 'Independent work, plus two products I helped start from day one.',
-  roles: [
-    {
-      id: 'independent', org: 'Independent', title: 'Developer, AI agents, automations, websites and apps',
-      from: 'TBC', to: 'Now', kind: 'Freelance',
-      text: 'Building for clients end to end: from the first call to handover. StepQ’s website and both mobile apps are one of these projects.',
-      tags: ['AI agents', 'WhatsApp agents', 'Automations', 'Websites', 'Apps'],
-    },
-    {
-      id: 'teachgenie', org: 'TeachGenie.ai', title: 'TBC', from: 'TBC', to: 'TBC', kind: 'Founding team',
-      text: 'An AI teaching assistant that makes lesson plans, slides and quizzes in a couple of minutes.',
-      tags: ['AI product'],
-    },
-    {
-      id: 'brivia', org: 'Brivia Club', title: 'TBC', from: 'TBC', to: 'TBC', kind: 'Founding team',
-      text: 'A networking platform for builders. Swipe. Match. Build.',
-      tags: ['Networking platform'],
-    },
-  ],
-  cv: 'Full CV',
-};
-
 export const process = {
   kicker: 'How we’ll work',
   h2: 'Four steps. No {surprises}.',
@@ -196,16 +171,6 @@ export const about = {
   h2: 'Hi, I’m Golu.',
   body: 'I’m an independent developer. I build AI agents, automations, websites and apps for businesses that want more leads and less manual work, and I’ve been on the founding team of two products.',
   links: [['CV', 'cv'], ['LinkedIn', 'linkedin'], ['GitHub', 'github']],
-  built: {
-    title: 'How this site is built',
-    rows: [
-      ['Stack', 'Vite, vanilla JS, GSAP, Lenis and three.js'],
-      ['Films', 'Scrubbed frame by frame on a canvas'],
-      ['Budget', 'First screen under 2 MB on mobile, 60 fps target'],
-      ['Tests', 'Playwright: no jumps, no stalls, reduced motion, 320–1920 px'],
-      ['Honesty', 'Demos say “Sample”. Unknowns say TBC.'],
-    ],
-  },
 };
 
 export const contact = {
@@ -233,7 +198,6 @@ export const footer = {
 export const nav = [
   { label: 'Services', href: '#services' },
   { label: 'Work', href: '#work' },
-  { label: 'Experience', href: '#experience' },
   { label: 'About', href: '#about' },
   { label: 'Contact', href: '#contact' },
 ];
@@ -245,9 +209,8 @@ export const menu = [
   { n: '04', label: 'Brands', href: '#brands' },
   { n: '05', label: 'Selected work', href: '#work' },
   { n: '06', label: 'How I work', href: '#process' },
-  { n: '07', label: 'Experience', href: '#experience' },
-  { n: '08', label: 'About', href: '#about' },
-  { n: '09', label: 'Contact', href: '#contact' },
+  { n: '07', label: 'About', href: '#about' },
+  { n: '08', label: 'Contact', href: '#contact' },
 ];
 
 export const waLink = (text = brand.defaultMessage) =>

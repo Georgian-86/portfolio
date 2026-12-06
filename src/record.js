@@ -1,10 +1,9 @@
 // 04b Brands I've worked with: wordmark tiles that rise in with scroll and tilt toward the Node.
-// 06b Experience: a vertical Wire that draws with scroll; each role's node lights as it passes.
 // Transform and opacity only; reduced motion shows the end state.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { brand, brands as br, experience as ex, waLink } from './content.js';
-import { esc, tbc, icon, easeOut, reducedQuery, fineQuery } from './ui.js';
+import { brands as br, waLink } from './content.js';
+import { esc, icon, easeOut, reducedQuery, fineQuery } from './ui.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -60,60 +59,5 @@ export function renderBrands() {
       ry(px * 18); rx(-py * 14); z(30);
     }, { passive: true });
     t.addEventListener('pointerleave', () => { rx(0); ry(0); z(0); });
-  });
-}
-
-export function renderExperience() {
-  const el = document.querySelector('[data-sec="06b"]');
-  const dates = (r) => `${tbc(r.from)}<span aria-hidden="true"> – </span><span class="sr-only"> to </span>${tbc(r.to)}`;
-  el.innerHTML = `
-    <div class="wrap">
-      <div class="exp__top">
-        <div class="sec-head">
-          <h2 id="experience-h2" class="h2">${esc(ex.h2)}</h2>
-          <p class="lead">${esc(ex.lead)}</p>
-        </div>
-        ${brand.cv === 'TBC'
-          ? `<span class="chip">${esc(ex.cv)} ${tbc('TBC')}</span>`
-          : `<a class="btn btn--ghost" href="${esc(brand.cv)}" target="_blank" rel="noopener">${esc(ex.cv)}</a>`}
-      </div>
-      <ol class="roles" role="list">
-        <span class="roles__wire" aria-hidden="true"><i></i></span>
-        ${ex.roles.map((r) => `
-          <li class="role">
-            <span class="role__node" aria-hidden="true"></span>
-            <p class="role__when label">${dates(r)}</p>
-            <div class="role__body">
-              <p class="role__kind label">${esc(r.kind)}</p>
-              <h3 class="role__org">${esc(r.org)}</h3>
-              <p class="role__title">${r.title === 'TBC' ? `Role ${tbc('TBC')}` : esc(r.title)}</p>
-              <p class="role__text">${esc(r.text)}</p>
-              <ul class="role__tags" role="list">${r.tags.map((t) => `<li class="chip">${esc(t)}</li>`).join('')}</ul>
-            </div>
-          </li>`).join('')}
-      </ol>
-    </div>`;
-
-  const wire = el.querySelector('.roles__wire i');
-  const roles = [...el.querySelectorAll('.role')];
-  if (reducedQuery.matches) { roles.forEach((r) => r.classList.add('is-on')); return; }
-  gsap.fromTo(el.querySelectorAll('.exp__top .sec-head > *, .exp__top > .chip, .exp__top > .btn'), { autoAlpha: 0, y: 48 }, {
-    autoAlpha: 1, y: 0, ease: easeOut, stagger: 0.08,
-    scrollTrigger: { trigger: el, start: 'top 85%', end: 'top 35%', scrub: 0.8 },
-  });
-  roles.forEach((r) => {
-    gsap.fromTo(r.querySelectorAll('.role__when, .role__body'), { autoAlpha: 0, y: 40 }, {
-      autoAlpha: 1, y: 0, ease: easeOut, stagger: 0.06,
-      scrollTrigger: { trigger: r, start: 'top 88%', end: 'top 55%', scrub: 0.8 },
-    });
-  });
-  const list = el.querySelector('.roles');
-  ScrollTrigger.create({
-    trigger: list, start: 'top 65%', end: 'bottom 65%', scrub: 0.8,
-    onUpdate: (st) => {
-      gsap.set(wire, { scaleY: st.progress });
-      const y = list.getBoundingClientRect().top + st.progress * list.offsetHeight;
-      roles.forEach((r) => r.classList.toggle('is-on', r.querySelector('.role__node').getBoundingClientRect().top <= y + 2));
-    },
   });
 }

@@ -1,4 +1,4 @@
-// 06 How I work (the Wire draws with scroll), 07 About + "How this site is built", 08 Contact
+// 06 How I work (the Wire draws with scroll), 07 About, 08 Contact
 // (giant letters that lean toward the Node).
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -117,12 +117,8 @@ export function renderAbout() {
             : `<a class="btn btn--ghost" href="${esc(brand[key])}" target="_blank" rel="noopener">${esc(label)}</a>`}</li>`).join('')}
         </ul>
       </div>
-      <aside class="readout" aria-labelledby="built-h3">
-        <div class="readout__top"><span class="status__dot" aria-hidden="true"></span><h3 id="built-h3" class="label">${esc(ab.built.title)}</h3></div>
-        <dl>${ab.built.rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-      </aside>
     </div>`;
-  rise(el, el.querySelectorAll('.about__text > *, .readout'));
+  rise(el, el.querySelectorAll('.about__text > *'));
 }
 
 export function renderContact() {

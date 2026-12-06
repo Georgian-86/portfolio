@@ -31,7 +31,7 @@ export function mountHands(host) {
   img.decoding = 'async';
   img.src = SRC;
 
-  let W = 0, H = 0, dpr = 1, dots = [], slide = 0, knock = [];
+  let W = 0, H = 0, dpr = 1, dots = [], slide = 0, knock = [], axis = { x: 1, y: 0 };
   let p = reducedQuery.matches ? 1 : 0, shown = p, visible = false, raf = 0;
   const ptr = { x: -1e4, y: -1e4, on: false };
 
@@ -43,22 +43,26 @@ export function mountHands(host) {
     canvas.width = W * dpr; canvas.height = H * dpr;
     canvas.style.width = `${W}px`; canvas.style.height = `${H}px`;
     const narrow = W < 700;
-    const cell = narrow ? 3 : W < 1100 ? 4 : 4;
-    // Desktop: zoomed so the hands fill the stage, gap right of centre as in the fresco, arms running
-    // off both edges. Phones: zoom further and centre the gap.
-    const drawW = narrow ? W * 2.1 : W * 1.32;
+    const cell = narrow ? 3 : 4;
+    // Desktop: the crop runs across the stage, gap right of centre as in the fresco, arms running off
+    // both edges. Phones: the pair is turned on a diagonal (you lower left, the agent upper right) and
+    // zoomed so the hands themselves, not the forearms, fill the narrow screen.
+    const angle = narrow ? -0.56 : 0; // about 32 degrees
+    const drawW = narrow ? W * 2.8 : W * 1.32;
     const drawH = drawW * (IMG_H / IMG_W);
-    const ox = (narrow ? W * 0.5 : W * 0.64) - (GAP_X / IMG_W) * drawW;
-    const oy = narrow ? H * 0.66 - drawH / 2 : (H - drawH) * 0.55;
-    const gx = ox + (GAP_X / IMG_W) * drawW, gy = oy + (GAP_Y / IMG_H) * drawH;
+    const gx = narrow ? W * 0.5 : W * 0.64;
+    const gy = narrow ? H * 0.66 : (H - drawH) * 0.55 + (GAP_Y / IMG_H) * drawH;
     if (node) node.style.transform = `translate(${gx}px, ${gy}px)`;
+    axis = { x: Math.cos(angle), y: Math.sin(angle) };
 
     const cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
     const m = document.createElement('canvas');
     m.width = cols; m.height = rows;
     const mc = m.getContext('2d', { willReadFrequently: true });
     mc.imageSmoothingEnabled = true;
-    mc.drawImage(img, ox / cell, oy / cell, drawW / cell, drawH / cell);
+    mc.translate(gx / cell, gy / cell);
+    mc.rotate(angle);
+    mc.drawImage(img, (-GAP_X / IMG_W) * drawW / cell, (-GAP_Y / IMG_H) * drawH / cell, drawW / cell, drawH / cell);
     const data = mc.getImageData(0, 0, cols, rows).data;
 
     // Pixels under the sign-off text dim, so the text overlaps the drawing and stays readable.
@@ -67,7 +71,7 @@ export function mountHands(host) {
       return { x0: b.left - r.left, y0: b.top - r.top, x1: b.right - r.left, y1: b.bottom - r.top };
     });
 
-    slide = W * (narrow ? 0.22 : 0.12);
+    slide = W * (narrow ? 0.3 : 0.12);
     dots = [];
     let seed = 11;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -77,7 +81,7 @@ export function mountHands(host) {
         const a = data[i + 3] / 255;
         if (a < 0.35) continue;
         const light = data[i] / 255;
-        const tone = clamp(0.06 + light * 1.0) * a + (rnd() - 0.5) * 0.05;
+        const tone = clamp(0.2 + light * 0.95) * a + (rnd() - 0.5) * 0.05;
         if (tone < BAYER[(y % 4) * 4 + (x % 4)]) continue;
         const px = x * cell + cell / 2, py = y * cell + cell / 2;
         const right = data[i + 1] > 127;
@@ -112,8 +116,9 @@ export function mountHands(host) {
         const tx = dist ? (dx / dist) * 22 * f : 0, ty = dist ? (dy / dist) * 22 * f : 0;
         d.ox += (tx - d.ox) * 0.2; d.oy += (ty - d.oy) * 0.2;
       } else { d.ox *= 0.86; d.oy *= 0.86; }
-      const x = d.x + d.sx * inv + (d.right ? slide : -slide) * reach + d.ox;
-      const y = d.y + d.sy * inv + d.oy;
+      const s = (d.right ? slide : -slide) * reach; // the hands slide apart along their own axis
+      const x = d.x + d.sx * inv + s * axis.x + d.ox;
+      const y = d.y + d.sy * inv + s * axis.y + d.oy;
       // scattered pixels are bigger and fainter (the blur); they sharpen as they land
       const size = d.size * (1 + inv * 1.6);
       ctx.globalAlpha = d.alpha * clamp(0.12 + k * 0.88);
