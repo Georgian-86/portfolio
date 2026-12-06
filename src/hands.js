@@ -1,15 +1,15 @@
 // Footer: two hands in pixels, almost touching. The source is Michelangelo's "Creation of Adam"
-// (public domain): public/footer/hands.png is a 1680×320 line drawing cut from it (R = light,
-// G = which hand, B = line, A = mask; see scripts/footer-hands-mask.py). The mask is sampled into a
-// grid: line cells (each hand's outline and the edges between the fingers) are solid bright squares,
-// so every finger reads; the rest of the hand is a sparse, dim Bayer-dithered fill that gives it body. Left = you (mist), right = the agent (mint). As the footer scrolls in, the pixels gather from a loose, blurred scatter and
+// (public domain): public/footer/hands.png is a 420×80 mask cut from it (R = light, G = which hand,
+// A = mask; see docs/research/footer-hands.md). The mask is sampled into a grid and Bayer-dithered
+// into light squares on the night footer, so highlights are dense and the shadows between the fingers
+// stay empty. Left = you (mist), right = the agent (mint). As the footer scrolls in, the pixels gather from a loose, blurred scatter and
 // the hands slide together; the Node lights in the gap. The pointer pushes pixels aside, and pixels
 // under the sign-off text dim so it stays readable. Canvas 2D, DPR ≤ 2, paused off screen, static
 // end state under reduced motion.
 import { reducedQuery, fineQuery, clamp } from './ui.js';
 
 const SRC = '/footer/hands.png';
-const IMG_W = 1680, IMG_H = 320, GAP_X = 1156, GAP_Y = 168; // fingertip gap in the mask
+const IMG_W = 420, IMG_H = 80, GAP_X = 289, GAP_Y = 42; // fingertip gap in the mask
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 const easeOut = (x) => 1 - (1 - x) ** 3;
 
@@ -60,7 +60,6 @@ export function mountHands(host) {
     m.width = cols; m.height = rows;
     const mc = m.getContext('2d', { willReadFrequently: true });
     mc.imageSmoothingEnabled = true;
-    mc.imageSmoothingQuality = 'high'; // average the fine lines into the cell instead of skipping them
     mc.translate(gx / cell, gy / cell);
     mc.rotate(angle);
     mc.drawImage(img, (-GAP_X / IMG_W) * drawW / cell, (-GAP_Y / IMG_H) * drawH / cell, drawW / cell, drawH / cell);
@@ -82,9 +81,8 @@ export function mountHands(host) {
         const a = data[i + 3] / 255;
         if (a < 0.35) continue;
         const light = data[i] / 255;
-        const line = data[i + 2] / 255 >= (narrow ? 0.22 : 0.3);
-        const tone = line ? 1 : clamp(0.08 + light * 0.42) * a + (rnd() - 0.5) * 0.04;
-        if (!line && tone < BAYER[(y % 4) * 4 + (x % 4)]) continue;
+        const tone = clamp(0.2 + light * 0.95) * a + (rnd() - 0.5) * 0.05;
+        if (tone < BAYER[(y % 4) * 4 + (x % 4)]) continue;
         const px = x * cell + cell / 2, py = y * cell + cell / 2;
         const right = data[i + 1] > 127;
         // distance outside the nearest text box: pixels inside it dim, and the dimming fades out over
@@ -92,9 +90,9 @@ export function mountHands(host) {
         const out = Math.min(...knock.map((k) => Math.hypot(Math.max(k.x0 - px, 0, px - k.x1), Math.max(k.y0 - py, 0, py - k.y1))), 1e4);
         const dim = 0.14 + 0.86 * clamp(out / 48);
         dots.push({
-          x: px, y: py, size: cell * (line ? 0.92 : 0.6),
-          color: right ? (line ? C.mint : C.mint2) : (line ? C.mist : C.mist2),
-          alpha: dim * (line ? 1 : 0.55),
+          x: px, y: py, size: cell * (tone > 0.7 ? 0.86 : 0.7),
+          color: right ? (tone > 0.5 ? C.mint : C.mint2) : (tone > 0.5 ? C.mist : C.mist2),
+          alpha: dim,
           right,
           sx: (right ? 1 : -1) * (30 + rnd() * 180), sy: (rnd() - 0.5) * 140,
           delay: rnd() * 0.35, ox: 0, oy: 0,
