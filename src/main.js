@@ -87,7 +87,8 @@ function renderBar() {
 // Day → night → day. Runs of consecutive night sections fade the fixed night layer in as they
 // arrive and out as they leave (opacity only). The header takes the theme of what is under it.
 function themeEngine() {
-  const secs = [...document.querySelectorAll('main > section')];
+  // The footer joins the day/night runs, so the page fades into night as it arrives.
+  const secs = [...document.querySelectorAll('main > section, body > footer.foot')];
   const nightfall = $('.nightfall');
   const hdr = $('[data-hdr]');
   const setOpacity = gsap.quickSetter(nightfall, 'opacity');

@@ -30,10 +30,14 @@ for y in range(H):
             if len(pts) > 600:
                 for p in pts: keep[p] = True
 lum = (0.3 * r + 0.59 * g + 0.11 * b)
-# shade: darker skin = denser pixels. Normalise inside the mask.
-v = lum[keep]; lo, hi = np.percentile(v, 3), np.percentile(v, 97)
-shade = np.clip((hi - lum) / (hi - lo), 0, 1)
-# R = shade (0..255), G = which hand (0 left, 255 right), A = mask
+# Light, not shadow: on the night footer the hands are drawn in light pixels, so the dark gaps between
+# the fingers stay empty. Unsharp-mask the luminance to pull the finger edges apart, then normalise.
+lim = Image.fromarray((lum * 255).astype(np.uint8))
+soft = np.asarray(lim.filter(ImageFilter.GaussianBlur(3))).astype(np.float32) / 255
+sharp = lum + 1.6 * (lum - soft)
+v = sharp[keep]; lo, hi = np.percentile(v, 4), np.percentile(v, 98)
+shade = np.clip((sharp - lo) / (hi - lo), 0, 1) ** 1.25
+# R = light (0..255), G = which hand (0 left, 255 right), A = mask
 split = 289
 rgba = np.zeros((H, W, 4), np.uint8)
 rgba[..., 0] = (shade * 255).astype(np.uint8)

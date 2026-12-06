@@ -1,8 +1,8 @@
 // Footer: two hands in pixels, almost touching. The source is Michelangelo's "Creation of Adam"
-// (public domain): public/footer/hands.png is a 420×80 mask cut from it (R = shade, G = which hand,
+// (public domain): public/footer/hands.png is a 420×80 mask cut from it (R = light, G = which hand,
 // A = mask; see docs/research/footer-hands.md). The mask is sampled into a grid and Bayer-dithered
-// into squares, so shadows are dense and highlights sparse. Left = you (ink), right = the agent
-// (green and mint). As the footer scrolls in, the pixels gather from a loose, blurred scatter and
+// into light squares on the night footer, so highlights are dense and the shadows between the fingers
+// stay empty. Left = you (mist), right = the agent (mint). As the footer scrolls in, the pixels gather from a loose, blurred scatter and
 // the hands slide together; the Node lights in the gap. The pointer pushes pixels aside, and pixels
 // under the sign-off text dim so it stays readable. Canvas 2D, DPR ≤ 2, paused off screen, static
 // end state under reduced motion.
@@ -22,10 +22,10 @@ export function mountHands(host) {
   const ctx = canvas.getContext('2d');
   const css = getComputedStyle(document.documentElement);
   const C = {
-    ink: css.getPropertyValue('--ink').trim() || '#14171c',
-    ink2: css.getPropertyValue('--ink-2').trim() || '#5c5549',
-    green: css.getPropertyValue('--signal-ink').trim() || '#0f6b4c',
+    mist: css.getPropertyValue('--mist').trim() || '#e9eef0',
+    mist2: css.getPropertyValue('--mist-2').trim() || '#8fa0a6',
     mint: css.getPropertyValue('--signal').trim() || '#74d8b2',
+    mint2: '#3d8f74', // mint at low light, on night
   };
   const img = new Image();
   img.decoding = 'async';
@@ -43,13 +43,13 @@ export function mountHands(host) {
     canvas.width = W * dpr; canvas.height = H * dpr;
     canvas.style.width = `${W}px`; canvas.style.height = `${H}px`;
     const narrow = W < 700;
-    const cell = narrow ? 4 : 5;
+    const cell = narrow ? 3 : W < 1100 ? 4 : 4;
     // Desktop: zoomed so the hands fill the stage, gap right of centre as in the fresco, arms running
     // off both edges. Phones: zoom further and centre the gap.
     const drawW = narrow ? W * 2.1 : W * 1.32;
     const drawH = drawW * (IMG_H / IMG_W);
     const ox = (narrow ? W * 0.5 : W * 0.64) - (GAP_X / IMG_W) * drawW;
-    const oy = narrow ? H * 0.6 - drawH / 2 : (H - drawH) * 0.55;
+    const oy = narrow ? H * 0.66 - drawH / 2 : (H - drawH) * 0.55;
     const gx = ox + (GAP_X / IMG_W) * drawW, gy = oy + (GAP_Y / IMG_H) * drawH;
     if (node) node.style.transform = `translate(${gx}px, ${gy}px)`;
 
@@ -76,8 +76,8 @@ export function mountHands(host) {
         const i = (y * cols + x) * 4;
         const a = data[i + 3] / 255;
         if (a < 0.35) continue;
-        const shade = data[i] / 255;
-        const tone = clamp(0.3 + shade * 0.85) * a + (rnd() - 0.5) * 0.06;
+        const light = data[i] / 255;
+        const tone = clamp(0.06 + light * 1.0) * a + (rnd() - 0.5) * 0.05;
         if (tone < BAYER[(y % 4) * 4 + (x % 4)]) continue;
         const px = x * cell + cell / 2, py = y * cell + cell / 2;
         const right = data[i + 1] > 127;
@@ -86,8 +86,8 @@ export function mountHands(host) {
         const out = Math.min(...knock.map((k) => Math.hypot(Math.max(k.x0 - px, 0, px - k.x1), Math.max(k.y0 - py, 0, py - k.y1))), 1e4);
         const dim = 0.14 + 0.86 * clamp(out / 48);
         dots.push({
-          x: px, y: py, size: cell * (tone > 0.7 ? 0.82 : 0.66),
-          color: right ? (tone > 0.55 ? C.green : C.mint) : (tone > 0.55 ? C.ink : C.ink2),
+          x: px, y: py, size: cell * (tone > 0.7 ? 0.86 : 0.7),
+          color: right ? (tone > 0.5 ? C.mint : C.mint2) : (tone > 0.5 ? C.mist : C.mist2),
           alpha: dim,
           right,
           sx: (right ? 1 : -1) * (30 + rnd() * 180), sy: (rnd() - 0.5) * 140,

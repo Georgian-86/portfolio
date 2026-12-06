@@ -186,21 +186,23 @@ export function renderFooter() {
         </div>
       </div>
       <div class="foot__grid">
+        <div class="foot__cta">
+          <p class="foot__k">${esc(ft.talkTitle)}</p>
+          <p class="foot__lead">${esc(ft.ctaLead)}</p>
+          <div class="foot__btns">
+            <a class="btn btn--primary" href="${waLink()}" target="_blank" rel="noopener" data-node="Chat">${icon.whatsapp}<span>${esc(brand.ctaLabel)}</span></a>
+            <a class="btn btn--ghost" href="${bookLink()}" target="_blank" rel="noopener" data-node="Book">${icon.calendar}<span>${esc(ct.book)}</span></a>
+          </div>
+          <p class="foot__status"><span class="status__dot" aria-hidden="true"></span><span>${esc(ft.status)}</span> ${tbc(brand.replyTime)}</p>
+          <p class="foot__mailrow"><span class="foot__k">${esc(ct.email)}</span> ${brand.email === 'TBC' ? tbc('TBC') : `<a href="mailto:${esc(brand.email)}">${esc(brand.email)}</a>`}</p>
+        </div>
         <nav class="foot__col" aria-label="Footer">
           <p class="foot__k">${esc(ft.menuTitle)}</p>
-          <ul role="list">${nav.map((l) => `<li><a href="${l.href}">${esc(l.label)}</a></li>`).join('')}</ul>
+          <ul role="list">${nav.map((l, i) => `<li><a href="${l.href}"><span class="foot__i" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>${esc(l.label)}</a></li>`).join('')}</ul>
         </nav>
         <div class="foot__col">
           <p class="foot__k">${esc(ft.followTitle)}</p>
           <ul role="list">${ft.follow.map(out).join('')}</ul>
-        </div>
-        <div class="foot__col">
-          <p class="foot__k">${esc(ft.talkTitle)}</p>
-          <ul role="list">
-            <li><a href="${waLink()}" target="_blank" rel="noopener" data-node="Chat">${esc(brand.ctaLabel)}<span aria-hidden="true"> ↗</span></a></li>
-            <li><a href="${bookLink()}" target="_blank" rel="noopener" data-node="Book">${esc(ct.book)}<span aria-hidden="true"> ↗</span></a></li>
-            ${brand.email === 'TBC' ? `<li><span class="foot__tbc">${esc(ct.email)} ${tbc('TBC')}</span></li>` : `<li><a href="mailto:${esc(brand.email)}">${esc(brand.email)}</a></li>`}
-          </ul>
         </div>
       </div>
       <div class="foot__id">
@@ -215,5 +217,6 @@ export function renderFooter() {
     </div>`;
   mountHands(el.querySelector('.hands'));
   if (reducedQuery.matches) return;
-  rise(el, el.querySelectorAll('.foot__col, .foot__id'));
+  rise(el, el.querySelectorAll('.foot__cta, .foot__col, .foot__id'));
+  el.querySelectorAll('.foot__btns .btn').forEach((b) => magnetic(b, gsap));
 }
