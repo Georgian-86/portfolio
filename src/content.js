@@ -8,10 +8,10 @@ export const brand = {
   replyTime: 'TBC',
   // Placeholder contact details: replace before launch.
   whatsapp: '910000000000', // digits only, international format
-  email: 'TBC',
+  email: 'hello@arovas.in',
   calendly: 'TBC',
   linkedin: 'TBC',
-  github: 'TBC',
+  github: 'https://github.com/Georgian-86',
   cv: 'TBC',
   ctaLabel: 'WhatsApp me',
   barPlaceholder: 'Message Golu',

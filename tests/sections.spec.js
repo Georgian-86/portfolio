@@ -188,7 +188,8 @@ test('07 about: no build readout, TBC chips for missing links', async ({ page })
   await page.goto('/');
   const sec = page.locator('[data-sec="07"]');
   await expect(sec).not.toContainText('How this site is built');
-  await expect(sec.locator('.about__links .tbc')).toHaveCount(3);
+  await expect(sec.locator('.about__links .tbc')).toHaveCount(2);
+  await expect(sec.locator('.about__links a[href="https://github.com/Georgian-86"]')).toHaveCount(1);
 });
 
 test('08 contact: WhatsApp and book-a-call actions', async ({ page }) => {
