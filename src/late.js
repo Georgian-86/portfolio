@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { brand, nav, process as pr, about as ab, contact as ct, footer as ft, waLink, bookLink } from './content.js';
 import { accent } from './thing.js';
+import { mountHands } from './hands.js';
 import { esc, tbc, icon, easeOut, reducedQuery, fineQuery, magnetic } from './ui.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -167,8 +168,9 @@ export function renderContact() {
   el.querySelectorAll('.contact__ctas .btn').forEach((b) => magnetic(b, gsap));
 }
 
-// Footer: the page signs off on paper. The Wire draws across the top and ends at the Node; below it,
-// the sign-off line, three quiet columns and the name at a normal size, with the G·K mark.
+// Footer: the page signs off on paper. Two pixel hands (you and the agent) reach for each other and
+// the Node lights between the fingertips; below, the sign-off line, three quiet columns and the name
+// at a normal size, with the G·K mark.
 export function renderFooter() {
   const el = document.querySelector('[data-foot]');
   const out = ([label, key]) => (brand[key] === 'TBC'
@@ -176,7 +178,7 @@ export function renderFooter() {
     : `<li><a href="${esc(brand[key])}" target="_blank" rel="noopener">${esc(label)}<span aria-hidden="true"> ↗</span></a></li>`);
   el.innerHTML = `
     <div class="wrap">
-      <div class="foot__wire" aria-hidden="true"><i></i><span class="foot__node"></span></div>
+      <div class="hands" aria-hidden="true"><span class="hands__node"></span></div>
       <div class="foot__grid">
         <div class="foot__sign">
           <p class="foot__h">${accent(ft.h2)}</p>
@@ -209,15 +211,7 @@ export function renderFooter() {
         <a class="label foot__top" href="#main" data-node="Top">${esc(ft.top)} <span aria-hidden="true">↑</span></a>
       </div>
     </div>`;
-  const wire = el.querySelector('.foot__wire i');
-  const node = el.querySelector('.foot__node');
-  if (reducedQuery.matches) { node.classList.add('is-on'); return; }
-  gsap.fromTo(wire, { scaleX: 0 }, {
-    scaleX: 1, ease: 'none',
-    scrollTrigger: {
-      trigger: el, start: 'top 90%', end: 'top 40%', scrub: 0.8,
-      onUpdate: (st) => node.classList.toggle('is-on', st.progress > 0.98),
-    },
-  });
+  mountHands(el.querySelector('.hands'));
+  if (reducedQuery.matches) return;
   rise(el, el.querySelectorAll('.foot__sign > *, .foot__col, .foot__id'));
 }
