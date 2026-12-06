@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectClearsBar, scrollToEnd } from './helpers/bar.js';
+import { expectClearsBar, scrollToEnd, scrollToSectionEnd } from './helpers/bar.js';
 
 const WIDTHS = [320, 360, 390, 414, 768, 1024, 1280, 1440, 1920];
 
@@ -83,7 +83,7 @@ test('bar submit opens WhatsApp with the typed text', async ({ page, context }) 
 test('final CTA (08) clears the pinned bar when scrolled to the end', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await scrollToEnd(page);
+  await scrollToSectionEnd(page, '[data-sec="08"]');
   await expectClearsBar(page, page.locator('[data-sec="08"] .contact__ctas'));
 });
 

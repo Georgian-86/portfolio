@@ -2,7 +2,8 @@
 // (giant letters that lean toward the Node).
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { brand, process as pr, about as ab, contact as ct, waLink, bookLink } from './content.js';
+import { brand, nav, process as pr, about as ab, contact as ct, footer as ft, waLink, bookLink } from './content.js';
+import { accent } from './thing.js';
 import { esc, tbc, icon, easeOut, reducedQuery, fineQuery, magnetic } from './ui.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -19,45 +20,85 @@ function rise(trigger, targets) {
 
 export function renderProcess() {
   const el = document.querySelector('[data-sec="06"]');
-  el.innerHTML = `
-    <div class="wrap">
-      <div class="sec-head">
-        ${pr.kicker ? `<p class="label">${esc(pr.kicker)}</p>` : ''}
-        <h2 id="process-h2" class="h2">${esc(pr.h2)}</h2>
+  const total = String(pr.steps.length).padStart(2, '0');
+  // Each card carries a day face and a night face; the active card cross-fades to night (opacity only).
+  const face = (s, cls, hidden) => `
+    <div class="card__face ${cls}"${hidden ? ' aria-hidden="true"' : ''}>
+      <div class="card__top"><span class="card__n">${s.n}</span><span class="chip card__chip">${esc(s.chip)}</span></div>
+      <div class="card__bottom">
+        <h3 class="card__title">${esc(s.title)}</h3>
+        <p class="card__text">${esc(s.text)}</p>
       </div>
-      <ol class="steps" role="list">
-        <span class="steps__wire" aria-hidden="true"><i></i></span>
-        ${pr.steps.map((s) => `
-          <li class="step">
-            <span class="step__node" aria-hidden="true"></span>
-            <span class="label">${s.n}</span>
-            <h3 class="step__title">${esc(s.title)}</h3>
-            <p class="step__text">${esc(s.text)}</p>
-          </li>`).join('')}
-      </ol>
     </div>`;
-  rise(el, el.querySelectorAll('.sec-head > *'));
+  el.innerHTML = `
+    <div class="process__pin">
+      <div class="wrap process__inner">
+        <div class="process__head">
+          <div class="process__side">
+            <p class="label process__kicker">${esc(pr.kicker)}</p>
+            <p class="process__lead">${esc(pr.lead)}</p>
+          </div>
+          <div class="process__main">
+            <h2 id="process-h2" class="h2">${accent(pr.h2)}</h2>
+            <p class="process__count" aria-hidden="true">${esc(pr.stepLabel)} <span class="process__cur"><span>01</span></span> / ${total}</p>
+          </div>
+        </div>
+        <ol class="steps" role="list">
+          <span class="steps__wire" aria-hidden="true"><i></i></span>
+          ${pr.steps.map((s) => `
+            <li class="step">
+              <span class="step__node" aria-hidden="true"></span>
+              <div class="card">${face(s, 'card__day', false)}${face(s, 'card__night', true)}</div>
+            </li>`).join('')}
+        </ol>
+      </div>
+    </div>`;
+  rise(el, el.querySelectorAll('.process__head > * > *'));
   const wire = el.querySelector('.steps__wire i');
   const steps = [...el.querySelectorAll('.step')];
-  let tw = null;
+  const cur = el.querySelector('.process__cur');
+  const pin = matchMedia('(min-width: 1024px) and (min-height: 640px)');
+  let active = -1;
+  const setActive = (i) => {
+    if (i === active) return;
+    const down = i > active;
+    active = i;
+    steps.forEach((s, k) => { s.classList.toggle('is-on', k <= i); s.classList.toggle('is-active', k === i); });
+    const old = [...cur.children];
+    const next = document.createElement('span');
+    next.textContent = String(i + 1).padStart(2, '0');
+    cur.appendChild(next);
+    if (reducedQuery.matches) { old.forEach((o) => o.remove()); return; }
+    gsap.fromTo(next, { yPercent: down ? 100 : -100 }, { yPercent: 0, duration: 0.5, ease: easeOut });
+    old.forEach((o) => { gsap.killTweensOf(o); gsap.to(o, { yPercent: down ? -100 : 100, duration: 0.5, ease: easeOut, onComplete: () => o.remove() }); });
+  };
+  let tws = [];
   const build = () => {
-    tw?.scrollTrigger?.kill();
-    tw?.kill();
+    tws.forEach((t) => { t.scrollTrigger?.kill(); t.kill?.(); });
+    tws = [];
     gsap.set(wire, { clearProps: 'transform' });
-    if (reducedQuery.matches) { steps.forEach((s) => s.classList.add('is-on')); return; }
-    const prop = narrow.matches ? 'scaleY' : 'scaleX';
+    if (reducedQuery.matches) { setActive(steps.length - 1); gsap.set(wire, { scaleX: 1, scaleY: 1 }); return; }
     const o = { p: 0 };
-    tw = gsap.to(o, {
-      p: 1, ease: 'none',
-      scrollTrigger: { trigger: el.querySelector('.steps'), start: narrow.matches ? 'top 75%' : 'top 80%', end: narrow.matches ? 'bottom 45%' : 'top 30%', scrub: 0.8 },
-      onUpdate: () => {
-        gsap.set(wire, { [prop]: o.p });
-        steps.forEach((s, i) => s.classList.toggle('is-on', o.p >= i / (steps.length - 1) - 0.02));
-      },
-    });
+    const onUpdate = () => {
+      gsap.set(wire, { [pin.matches ? 'scaleX' : 'scaleY']: o.p });
+      setActive(Math.min(steps.length - 1, Math.floor(o.p * steps.length * 0.999 + (pin.matches ? 0 : 0.5))));
+    };
+    if (pin.matches) {
+      // Pinned: a fixed stretch of scroll per step; the wire draws across and the cards take turns.
+      tws.push(gsap.to(o, {
+        p: 1, ease: 'none', onUpdate,
+        scrollTrigger: { trigger: el, start: 'top top', end: () => `+=${innerHeight * 0.6 * steps.length}`, pin: el.querySelector('.process__pin'), scrub: 0.6, anticipatePin: 1 },
+      }));
+    } else {
+      tws.push(gsap.to(o, {
+        p: 1, ease: 'none', onUpdate,
+        scrollTrigger: { trigger: el.querySelector('.steps'), start: 'top 70%', end: 'bottom 60%', scrub: 0.6 },
+      }));
+    }
+    onUpdate();
   };
   build();
-  narrow.addEventListener('change', build);
+  pin.addEventListener('change', () => { build(); ScrollTrigger.refresh(); });
   reducedQuery.addEventListener('change', build);
 }
 
@@ -101,7 +142,7 @@ export function renderContact() {
           : `<a class="btn btn--ghost" href="mailto:${esc(brand.email)}">${esc(ct.email)}</a>`}
       </div>
     </div>
-    <footer class="wrap"><div class="contact__foot"><span class="label">${esc(ct.foot)}</span><a class="label" href="#main" data-node="Top">Back to top ↑</a></div></footer>`;
+`;
 
   const chars = [...el.querySelectorAll('.contact__char')];
   if (!reducedQuery.matches) {
@@ -124,4 +165,57 @@ export function renderContact() {
   }, { passive: true });
   el.addEventListener('pointerleave', () => lean.forEach((l) => { l.r(0); l.y(0); }));
   el.querySelectorAll('.contact__ctas .btn').forEach((b) => magnetic(b, gsap));
+}
+
+// The night footer: one last line, the ways to reach me, and the name as a giant wordmark that
+// rises out of the bottom edge as the footer arrives.
+export function renderFooter() {
+  const el = document.querySelector('[data-foot]');
+  const link = ([label, key]) => (brand[key] === 'TBC'
+    ? `<li><span class="foot__tbc">${esc(label)} ${tbc('TBC')}</span></li>`
+    : `<li><a href="${esc(brand[key])}" target="_blank" rel="noopener">${esc(label)} <span aria-hidden="true">↗</span></a></li>`);
+  const mark = ft.wordmark.map((w) => [...w].map((c) => `<span class="foot__ch">${esc(c)}</span>`).join('')).join('<span class="foot__ch foot__dot"><i></i></span>');
+  el.innerHTML = `
+    <div class="foot__slab">
+      <div class="wrap foot__grid">
+        <div class="foot__main">
+          <p class="foot__h">${accent(ft.h2)}</p>
+          <a class="btn btn--primary foot__cta" href="${waLink()}" target="_blank" rel="noopener" data-node="Chat">${icon.whatsapp}<span>${esc(ft.cta)}</span></a>
+          <div class="foot__email">
+            <p class="label">${esc(ft.emailLabel)}</p>
+            ${brand.email === 'TBC' ? `<p class="foot__mail">${tbc('TBC')}</p>` : `<a class="foot__mail" href="mailto:${esc(brand.email)}">${esc(brand.email)}</a>`}
+          </div>
+        </div>
+        <nav class="foot__col" aria-label="Footer">
+          <p class="label">${esc(ft.menuTitle)}</p>
+          <ul role="list">${nav.map((l) => `<li><a href="${l.href}">${esc(l.label)}</a></li>`).join('')}</ul>
+        </nav>
+        <div class="foot__col">
+          <p class="label">${esc(ft.followTitle)}</p>
+          <ul role="list">${ft.follow.map(link).join('')}</ul>
+        </div>
+      </div>
+      <div class="wrap foot__row">
+        <span class="label">${esc(ft.copy)}</span>
+        <span class="label foot__note">${esc(ft.note)}</span>
+        <a class="label foot__top" href="#main" data-node="Top">${esc(ft.top)} <span aria-hidden="true">↑</span></a>
+      </div>
+      <p class="foot__mark" aria-hidden="true">${mark}</p>
+    </div>`;
+  const slab = el.querySelector('.foot__slab');
+  const chars = [...el.querySelectorAll('.foot__ch')];
+  magnetic(el.querySelector('.foot__cta'), gsap);
+  if (reducedQuery.matches) return;
+  gsap.fromTo(slab, { scale: 0.94, yPercent: 6 }, {
+    scale: 1, yPercent: 0, ease: 'none',
+    scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 30%', scrub: 0.8 },
+  });
+  gsap.fromTo(el.querySelectorAll('.foot__main > *, .foot__col'), { autoAlpha: 0, y: 40 }, {
+    autoAlpha: 1, y: 0, ease: easeOut, stagger: 0.06,
+    scrollTrigger: { trigger: el, start: 'top 80%', end: 'top 25%', scrub: 0.8 },
+  });
+  gsap.fromTo(chars, { yPercent: 105 }, {
+    yPercent: 0, ease: easeOut, stagger: 0.04,
+    scrollTrigger: { trigger: el.querySelector('.foot__mark'), start: 'top bottom', end: 'bottom bottom', scrub: 0.8 },
+  });
 }

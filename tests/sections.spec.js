@@ -11,7 +11,7 @@ const scrollToSec = (page, sec, f = 0) => page.evaluate(([sec, f]) => {
 test('sections exist in order with their themes', async ({ page }) => {
   await page.goto('/');
   const secs = await page.locator('main > section').evaluateAll((els) => els.map((e) => [e.dataset.sec, e.dataset.theme]));
-  expect(secs).toEqual([['01', 'paper'], ['02', 'night'], ['03', 'night'], ['04', 'paper'], ['04b', 'paper'], ['05', 'paper'], ['06', 'paper'], ['06b', 'paper'], ['07', 'night'], ['08', 'paper']]);
+  expect(secs).toEqual([['01', 'paper'], ['02', 'night'], ['03', 'night'], ['04', 'paper'], ['04a', 'paper'], ['04b', 'paper'], ['05', 'paper'], ['06', 'paper'], ['06b', 'paper'], ['07', 'night'], ['08', 'paper']]);
 });
 
 test('the night layer fades in for night sections and out for paper ones (opacity only)', async ({ page }) => {
@@ -143,8 +143,34 @@ test('06 process: four steps; the wire lights each as you scroll', async ({ page
   await gotoReady(page);
   const sec = page.locator('[data-sec="06"]');
   await expect(sec.locator('.step')).toHaveCount(4);
-  await page.evaluate(() => scrollTo(0, document.querySelector('[data-sec="06"] .steps').getBoundingClientRect().top + scrollY - innerHeight * 0.2));
+  await page.evaluate(() => { const el = document.querySelector('[data-sec="06"]'); scrollTo(0, el.offsetTop + (el.offsetHeight - innerHeight) * 0.3); });
+  await expect.poll(() => sec.locator('.step.is-on').count()).toBeLessThan(4);
+  await page.evaluate(() => { const el = document.querySelector('[data-sec="06"]'); scrollTo(0, el.offsetTop + el.offsetHeight - innerHeight); });
   await expect.poll(() => sec.locator('.step.is-on').count()).toBe(4);
+  await expect(sec.locator('.step.is-active')).toHaveCount(1);
+  await expect(sec.locator('.step').last()).toHaveClass(/is-active/);
+  await expect(sec.locator('.process__cur')).toHaveText('04');
+});
+
+test('04a this is my thing: the Node walks the wire and lights every service', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await gotoReady(page);
+  const sec = page.locator('[data-sec="04a"]');
+  await expect(sec.locator('.thing__item')).toHaveCount(9);
+  await scrollToSec(page, '04a', 0.25);
+  await page.waitForTimeout(500);
+  const some = await sec.locator('.thing__item.is-on').count();
+  expect(some).toBeLessThan(9);
+  await page.evaluate(() => { const el = document.querySelector('[data-sec="04a"]'); scrollTo(0, el.offsetTop + el.offsetHeight); });
+  await expect.poll(() => sec.locator('.thing__item.is-on').count()).toBe(9);
+});
+
+test('footer: night slab with the last line, links and the name', async ({ page }) => {
+  await page.goto('/');
+  const f = page.locator('footer.foot');
+  await expect(f).toContainText('Okay, that’s enough scrolling.');
+  await expect(f.locator('a[href*="wa.me"]')).toHaveCount(1);
+  await expect(f.locator('.foot__mark')).toHaveAttribute('aria-hidden', 'true');
 });
 
 test('07 about: "How this site is built" and TBC chips for missing links', async ({ page }) => {

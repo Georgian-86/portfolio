@@ -122,6 +122,24 @@ export const work = {
   ask: 'Ask about it',
 };
 
+// 04a "This is my thing": every service on its own, visited one by one by the Node along the Wire.
+// {word} is the serif accent word. Descriptions say what the service is; no metrics.
+export const thing = {
+  h2: 'This is my {thing}.',
+  lead: 'Nine things I do, one at a time. Keep scrolling and the Node walks you through them.',
+  items: [
+    { group: 'Grow', title: 'Websites', text: 'Fast, clear sites that turn visits into enquiries.' },
+    { group: 'Grow', title: 'Shopify', text: 'Stores set up, themed and wired to your payments and stock.' },
+    { group: 'Grow', title: 'WordPress', text: 'Sites your team can edit without calling a developer.' },
+    { group: 'Grow', title: 'SEO & AI search', text: 'Clean pages and structured data, so Google and AI answers can find you.' },
+    { group: 'Automate', title: 'AI agents', text: 'Assistants that read your documents and answer, draft or sort for you.' },
+    { group: 'Automate', title: 'WhatsApp agents', text: 'Replies in seconds, in your tone, and books the slot.' },
+    { group: 'Automate', title: 'Automations', text: 'Orders, invoices and CRM updates that happen on their own.' },
+    { group: 'Ship', title: 'App development', text: 'iOS and Android apps, from the first screen to the stores.' },
+    { group: 'Ship', title: 'DevOps support', text: 'Deploys, monitoring and backups, so it all stays up.' },
+  ],
+};
+
 // Brands I've worked with. Wordmarks are set in type until the owner sends logo files (logo: 'TBC').
 // Only real names already confirmed elsewhere on the site; add more here as they are confirmed.
 export const brands = {
@@ -162,12 +180,15 @@ export const experience = {
 };
 
 export const process = {
-  h2: 'Four steps. No surprises.',
+  kicker: 'How we’ll work',
+  h2: 'Four steps. No {surprises}.',
+  lead: 'The same four steps on every project. Keep scrolling to walk through them.',
+  stepLabel: 'Step',
   steps: [
-    { n: '01', title: 'Listen', text: 'A call about what’s tangled. You talk, I take notes.' },
-    { n: '02', title: 'Map', text: 'A written plan: scope, price and timeline, before I start.' },
-    { n: '03', title: 'Build', text: 'Weekly plain-English updates and something you can click.' },
-    { n: '04', title: 'Hand over', text: 'You own everything. I show your team how it runs.' },
+    { n: '01', chip: 'A call', title: 'Listen', text: 'A call about what’s tangled. You talk, I take notes.' },
+    { n: '02', chip: 'Written plan', title: 'Map', text: 'A written plan: scope, price and timeline, before I start.' },
+    { n: '03', chip: 'Weekly updates', title: 'Build', text: 'Weekly plain-English updates and something you can click.' },
+    { n: '04', chip: 'You own it', title: 'Hand over', text: 'You own everything. I show your team how it runs.' },
   ],
 };
 
@@ -192,7 +213,20 @@ export const contact = {
   body: 'Tell me what’s tangled. I’ll reply with a plan, in plain English.',
   book: 'Book a call',
   email: 'Email',
-  foot: '© 2026 Golu Kumar, independent developer',
+};
+
+// Night footer. {word} is the serif accent word.
+export const footer = {
+  h2: 'Okay, that’s enough {scrolling}.',
+  cta: 'Let’s talk',
+  menuTitle: 'Menu',
+  followTitle: 'Follow',
+  follow: [['LinkedIn', 'linkedin'], ['GitHub', 'github'], ['CV', 'cv']],
+  emailLabel: 'Email me',
+  note: 'Designed, built and tested by hand.',
+  copy: '© 2026 Golu Kumar · Independent developer',
+  top: 'Back to top',
+  wordmark: ['GOLU', 'KUMAR'],
 };
 
 export const nav = [
