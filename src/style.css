@@ -593,7 +593,66 @@ html.has-node input { cursor: text; }
 }
 .preview__name { font-size: 54px; font-weight: 600; letter-spacing: -0.05em; text-align: center; line-height: 0.9; padding: var(--s-3); }
 .preview .chip { position: absolute; left: 12px; bottom: 12px; }
-.work[data-mode='stage'] .list, .work[data-mode='list'] .stage { display: none; }
+/* Which view shows: Gallery (or the Stage as its fallback) or List. */
+.work[data-mode='gallery'] .list, .work[data-mode='list'] .stage, .work[data-mode='list'] .gallery { display: none; }
+.work[data-mode='gallery']:not([data-gallery='off']) .stage { display: none; }
+.work[data-gallery='off'] .gallery { display: none; }
+
+/* Gallery mode: a night hall on water (src/gallery.js, src/gallery-scene.js) */
+.gallery { position: relative; height: calc(var(--stops, 5) * 100svh); margin-top: var(--s-5); }
+.gallery__pin {
+  position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--night); color: var(--mist);
+  --settle: 1;
+}
+.gallery__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+.work[data-gallery='wait'] .gallery__canvas { opacity: 0; }
+.gallery__canvas { transition: opacity 0.8s var(--ease); }
+.gallery__shade {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(7, 17, 27, 0) 52%, rgba(7, 17, 27, 0.72) 78%, rgba(7, 17, 27, 0.86));
+}
+.gallery__caps { position: absolute; right: var(--gutter); top: 0; bottom: 0; width: min(30vw, 440px); pointer-events: none; }
+.cap {
+  position: absolute; left: 0; right: 0; top: 50%;
+  display: flex; flex-direction: column; gap: var(--s-3);
+  opacity: 0; transform: translateY(calc(-50% + 18px)); visibility: hidden;
+  transition: opacity 0.35s var(--ease), transform 0.6s var(--ease), visibility 0s 0.35s;
+}
+.cap.is-on {
+  opacity: var(--settle); transform: translateY(calc(-50% + (1 - var(--settle)) * 18px)); visibility: visible; pointer-events: auto;
+  transition: opacity 0.25s linear, transform 0.25s linear, visibility 0s;
+}
+.cap .label { color: var(--mist-2); }
+.cap__n { color: var(--signal); margin-right: 0.6em; }
+.cap__name { font-size: var(--t-h3); font-weight: 600; letter-spacing: -0.03em; line-height: 1; color: var(--mist); }
+.cap--intro .cap__name { font-size: clamp(34px, 3vw + 12px, 64px); }
+.cap__blurb { font-size: var(--t-body); color: var(--mist-2); max-width: 40ch; }
+.cap__acts { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-1); }
+.cap .btn--ghost { color: var(--mist); box-shadow: inset 0 0 0 1.5px var(--night-3); }
+.cap .btn--ghost:hover, .cap .btn--ghost[aria-pressed='true'] { box-shadow: inset 0 0 0 1.5px var(--mist-2); }
+.btn--light { background: var(--mist); color: var(--night); }
+.btn--light:hover { background: #fff; }
+.gallery__rail { position: absolute; left: calc(var(--gutter) / 2); top: 22%; bottom: 22%; width: 2px; background: var(--night-3); border-radius: 2px; overflow: hidden; }
+.gallery__rail i { position: absolute; inset: 0; background: var(--signal); transform-origin: 50% 0; transform: scaleY(0); }
+.gallery__esc {
+  position: absolute; left: 50%; bottom: calc(var(--s-4) + var(--bar-h)); translate: -50% 0; color: var(--mist-2);
+  opacity: 0; transition: opacity 0.4s var(--ease); pointer-events: none;
+}
+.gallery__esc::before { content: 'Esc · '; }
+.gallery.is-close .gallery__esc { opacity: 1; }
+@media (max-width: 899px) {
+  .gallery__shade { background: linear-gradient(180deg, rgba(7, 17, 27, 0) 46%, rgba(7, 17, 27, 0.8) 66%, rgba(7, 17, 27, 0.94)); }
+  .gallery__caps { left: var(--gutter); right: var(--gutter); width: auto; top: auto; bottom: calc(var(--bar-h) + var(--s-4)); height: 0; }
+  .cap { top: auto; bottom: 0; gap: var(--s-2); transform: translateY(18px); }
+  .cap.is-on { transform: translateY(calc((1 - var(--settle)) * 18px)); }
+  .cap__blurb { font-size: 15px; }
+  .cap__name { font-size: 30px; }
+  .gallery__rail { left: auto; right: 10px; top: 14%; bottom: 50%; }
+  .gallery__esc { display: none; }
+}
+@media (max-width: 899px) and (max-height: 700px) {
+  .cap__credit { display: none; }
+}
 
 /* ── 06 Process ───────────────────────────────────────────── */
 .process { padding: 0; }

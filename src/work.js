@@ -1,11 +1,14 @@
 // 05 Selected work, two speeds.
-// Stage: one full-screen panel per project; each stacks over the last (the one below sinks back).
+// Gallery: a 3D hall you walk through, one framed painting per project (src/gallery.js).
+// Stage: one full-screen panel per project; each stacks over the last. It is the Gallery's fallback
+// when WebGL is missing or motion is reduced.
 // List: a fast index for recruiters; rows expand in place, and on fine pointers a preview card
 // follows the Node. The choice is remembered.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { work as w, waLink } from './content.js';
 import { esc, tbc, icon, reducedQuery, fineQuery } from './ui.js';
+import { galleryMarkup, mountGallery } from './gallery.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,7 +19,7 @@ const ask = (p) => waLink(`Hi Golu, I’d like to hear about ${p.name}.`);
 export function renderWork() {
   const el = document.querySelector('[data-sec="05"]');
   const saved = (() => { try { return localStorage.getItem(KEY); } catch { return null; } })();
-  const mode = saved === 'list' ? 'list' : 'stage';
+  const mode = saved === 'list' ? 'list' : 'gallery';
   el.dataset.mode = mode;
   el.innerHTML = `
     <div class="work__head wrap">
@@ -29,6 +32,7 @@ export function renderWork() {
         ${w.modes.map(([id, label]) => `<button type="button" data-mode="${id}" aria-pressed="${id === mode}" data-node="${label}">${esc(label)}</button>`).join('')}
       </div>
     </div>
+    ${galleryMarkup()}
     <div class="stage">
       ${w.projects.map((p) => `
         <article class="panel" aria-labelledby="p-${p.id}">
@@ -66,6 +70,8 @@ export function renderWork() {
     </div>
     <div class="preview" aria-hidden="true"><p class="preview__name"></p><span class="chip">${esc(w.shot)}</span></div>`;
 
+  const gallery = mountGallery(el);
+
   // ── Toggle ──
   const btns = [...el.querySelectorAll('.toggle button')];
   const thumb = el.querySelector('.toggle__thumb');
@@ -81,6 +87,7 @@ export function renderWork() {
     btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     placeThumb();
     try { localStorage.setItem(KEY, m); } catch { /* private mode */ }
+    if (m === 'gallery') gallery.load();
     ScrollTrigger.refresh();
   }));
   requestAnimationFrame(placeThumb);

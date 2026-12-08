@@ -95,7 +95,17 @@ export const automations = {
 
 export const work = {
   h2: 'Things I’ve built.',
-  modes: [['stage', 'Stage'], ['list', 'List']],
+  modes: [['gallery', 'Gallery'], ['list', 'List']],
+  // Gallery mode: a night hall on water with one framed painting per project (src/gallery-scene.js).
+  // To add a project, add it to `projects`; it gets its own frame. `image` (a path under /public)
+  // replaces the painted poster with a real screenshot.
+  gallery: {
+    kicker: 'Gallery',
+    title: 'Walk through the work.',
+    hint: 'Keep scrolling to walk the hall. Click a frame to step closer.',
+    look: 'Look closer',
+    back: 'Step back',
+  },
   projects: [
     {
       id: 'stepq', ch: '01', name: 'StepQ', credit: 'Client project · Website + iOS + Android',
@@ -118,6 +128,12 @@ export const work = {
       blurb: 'DMs logged to a CRM, invoices sent the moment an order is paid, follow-ups booked automatically.',
     },
   ],
+  // The empty frame at the end of the hall.
+  next: {
+    name: 'Your project', kind: 'Next on the wall', tone: 'signal',
+    blurb: 'This frame is empty. Tell me what you’re building and it could hang here next.',
+    cta: 'Start a project', message: 'Hi Golu, I’d like to start a project with you.',
+  },
   shot: 'Screenshot TBC',
   ask: 'Ask about it',
 };

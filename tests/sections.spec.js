@@ -72,15 +72,17 @@ test('04 automations: the wire draws and every step lights by the end of the pin
   await expect.poll(() => sec.locator('.flow__step.is-on').count()).toBe(4);
 });
 
-test('05 work: Stage by default; List toggles, is remembered, and rows expand', async ({ page }) => {
+test('05 work: Gallery by default; List toggles, is remembered, and rows expand', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await gotoReady(page);
   const sec = page.locator('[data-sec="05"]');
-  await expect(sec).toHaveAttribute('data-mode', 'stage');
-  await expect(sec.locator('.panel')).toHaveCount(4);
+  await expect(sec).toHaveAttribute('data-mode', 'gallery');
+  await expect(sec.locator('.cap')).toHaveCount(6); // intro, four projects, the empty frame
+  await expect(sec.locator('.panel')).toHaveCount(4); // the Stage, kept as the fallback
   await expect(sec.locator('.list')).toBeHidden();
   await sec.locator('.toggle button', { hasText: 'List' }).click();
   await expect(sec).toHaveAttribute('data-mode', 'list');
+  await expect(sec.locator('.gallery')).toBeHidden();
   await expect(sec.locator('.stage')).toBeHidden();
   const row = sec.locator('.row').first();
   await row.locator('.row__btn').click();
@@ -90,14 +92,52 @@ test('05 work: Stage by default; List toggles, is remembered, and rows expand', 
   await expect(page.locator('[data-sec="05"]')).toHaveAttribute('data-mode', 'list');
 });
 
+test('05 gallery: scrolling walks from frame to frame and the caption follows', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await gotoReady(page);
+  const sec = page.locator('[data-sec="05"]');
+  const at = (k) => page.evaluate((k) => {
+    const g = document.querySelector('.gallery');
+    const n = document.querySelectorAll('.cap').length - 1;
+    scrollTo(0, g.offsetTop + (g.offsetHeight - innerHeight) * (k / n));
+  }, k);
+  await at(0);
+  await expect(sec).toHaveAttribute('data-gallery', /on|off/, { timeout: 15000 });
+  test.skip(await sec.getAttribute('data-gallery') === 'off', 'no WebGL in this browser');
+  await at(1);
+  await expect(sec.locator('.cap.is-on')).toContainText('StepQ', { timeout: 8000 });
+  await expect(sec.locator('.cap:not(.is-on)').first()).toHaveJSProperty('inert', true);
+  const look = sec.locator('.cap.is-on .cap__look');
+  await look.click();
+  await expect(look).toHaveAttribute('aria-pressed', 'true');
+  await expect(sec.locator('.gallery')).toHaveClass(/is-close/);
+  await page.keyboard.press('Escape');
+  await expect(look).toHaveAttribute('aria-pressed', 'false');
+  await at(3);
+  await expect(sec.locator('.cap.is-on')).toContainText('Brivia Club', { timeout: 8000 });
+  await at(5);
+  await expect(sec.locator('.cap.is-on')).toContainText('Your project', { timeout: 8000 });
+});
+
+test('05 gallery: reduced motion falls back to the Stage panels', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const sec = page.locator('[data-sec="05"]');
+  await expect(sec).toHaveAttribute('data-gallery', 'off');
+  await expect(sec.locator('.gallery')).toBeHidden();
+  await expect(sec.locator('.stage')).toBeVisible();
+});
+
 test('05 work: honesty rules (StepQ credit, founding-team roles TBC, screenshots TBC)', async ({ page }) => {
   await page.goto('/');
   const sec = page.locator('[data-sec="05"]');
-  await expect(sec.locator('.panel', { hasText: 'StepQ' })).toContainText('Client project · Website + iOS + Android');
-  for (const name of ['TeachGenie.ai', 'Brivia Club']) {
-    const p = sec.locator('.panel', { hasText: name });
-    await expect(p).toContainText('Founding team');
-    await expect(p.locator('.panel__credit .tbc')).toHaveText('TBC');
+  for (const box of ['.panel', '.cap']) {
+    await expect(sec.locator(box, { hasText: 'StepQ' })).toContainText('Client project · Website + iOS + Android');
+    for (const name of ['TeachGenie.ai', 'Brivia Club']) {
+      const p = sec.locator(box, { hasText: name });
+      await expect(p).toContainText('Founding team');
+      await expect(p.locator('.tbc').last()).toHaveText('TBC');
+    }
   }
   await expect(sec.locator('.panel__shot').first()).toHaveText('Screenshot TBC');
 });
